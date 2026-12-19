@@ -38,6 +38,8 @@ export default function DataPage() {
     privateCount,
     privacyMode,
     setRecords,
+    addCsvDataset,
+    categoryMappingRules,
   } = useStore();
   const { push } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -113,7 +115,7 @@ export default function DataPage() {
       } else if (lower.endsWith('.txt') || lower.endsWith('.md')) {
         parsed = { records: parseJournal(text, name), added: 0, skipped: 0, badDates: 0, detectedHeaders: null };
       } else if (lower.endsWith('.csv')) {
-        parsed = parseCsv(text, name);
+        parsed = parseCsv(text, name, categoryMappingRules);
       } else {
         push('error', 'Unsupported file type. Use .csv, .txt, .md or .ics.');
         return;
@@ -130,6 +132,23 @@ export default function DataPage() {
       const newRecords = parsed.records;
       if (newRecords.length === 0) {
         push('error', 'No dated entries found in this file.');
+        return;
+      }
+      if (lower.endsWith('.csv')) {
+        addCsvDataset({
+          id: name,
+          filename: name,
+          title: name.replace(/\.csv$/i, ''),
+          kind: 'ledger',
+          description: `Uploaded CSV (${newRecords.length} rows)`,
+          bundled: false,
+          records: newRecords,
+          added: newRecords.length,
+          skipped: parsed.skipped,
+          badDates: 'badDates' in parsed ? parsed.badDates : 0,
+        });
+        push('success', `Loaded ${name} (${newRecords.length} rows, ${parsed.skipped} duplicate${parsed.skipped === 1 ? '' : 's'} skipped).`);
+        setPage(0);
         return;
       }
       const existingKeys = new Set(records.map((r) => `${r.date}||${r.description.toLowerCase()}`));

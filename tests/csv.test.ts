@@ -8,9 +8,18 @@ import {
   exportRecordsCsv,
   detectMapping,
   num,
+  parseCategoryMappingCsv,
+  parseDataDictionaryCsv,
+  matchNarration,
   SAMPLE_CSV_FILENAME,
   SAMPLE_CSV_PUBLIC_PATH,
+  MASTER_CSV_FILENAME,
+  MASTER_CSV_PUBLIC_PATH,
+  MAPPING_CSV_PUBLIC_PATH,
+  DICTIONARY_CSV_PUBLIC_PATH,
 } from '../src/lib/csv.ts';
+import { computeFinanceSummary, groupLinkedEvents } from '../src/lib/stats.ts';
+import { localInsights, localAnswer } from '../src/lib/localEngine.ts';
 
 const samplePath = path.resolve(SAMPLE_CSV_PUBLIC_PATH);
 const sampleText = fs.readFileSync(samplePath, 'utf8');
@@ -69,5 +78,49 @@ describe('csv parser & formula-safe exporter', () => {
     const exported = exportRecordsCsv(parsed.records);
     assert.ok(exported.includes("'=HYPERLINK("));
     assert.ok(!exported.includes(',"=HYPERLINK('));
+  });
+
+  it('parses yearwise_master_2026.csv, dedupes on row_id, maps raw_narration, and computes finance insights', () => {
+    const mappingText = fs.readFileSync(path.resolve(MAPPING_CSV_PUBLIC_PATH), 'utf8');
+    const dictText = fs.readFileSync(path.resolve(DICTIONARY_CSV_PUBLIC_PATH), 'utf8');
+    const masterText = fs.readFileSync(path.resolve(MASTER_CSV_PUBLIC_PATH), 'utf8');
+
+    const rules = parseCategoryMappingCsv(mappingText);
+    const dict = parseDataDictionaryCsv(dictText);
+    assert.ok(rules.length >= 50);
+    assert.ok(dict.length >= 20);
+
+    const matched = matchNarration('NEFT-STATE STARTUP CELL-770092013', rules);
+    assert.equal(matched?.merchant_clean, 'State Startup Cell');
+    assert.equal(matched?.subcategory, 'grant');
+
+    const parsed = parseCsv(masterText, MASTER_CSV_FILENAME, rules);
+    assert.equal(parsed.error, undefined);
+    assert.equal(parsed.skipped, 3); // R0013, R0360, R0632 intentionally repeat
+    assert.equal(parsed.records.length, 686);
+
+    const fin = computeFinanceSummary(parsed.records);
+    assert.equal(fin.hasFinanceSchema, true);
+    assert.ok(fin.netSpending > 0);
+    assert.ok(fin.refundTotal > 0);
+    assert.ok(fin.transferTotal > 0);
+    assert.ok(fin.investmentTotal > 0);
+    assert.equal(fin.oneOffIncome, 100000 + 25000 + 150000); // F&F + prize + grant
+    assert.equal(fin.cardInterestTotal, 1380);
+    assert.ok(fin.runwayMonths != null && fin.runwayMonths > 0);
+
+    const linked = groupLinkedEvents(parsed.records);
+    assert.ok(linked.some((g) => g.linkId === 'EVT-RESIGN' && g.records.length >= 3));
+    assert.ok(linked.some((g) => g.linkId === 'EVT-CARDBILL' && g.records.length >= 2));
+
+    const ins = localInsights({ records: parsed.records, corrections: [] });
+    assert.ok(ins.insights.some((i) => /savings rate/i.test(i.title)));
+    assert.ok(ins.insights.some((i) => /burn rate/i.test(i.title)));
+    assert.ok(ins.insights.some((i) => /runway/i.test(i.title)));
+    assert.ok(ins.insights.some((i) => /recurring run-rate/i.test(i.title)));
+    assert.ok(ins.insights.some((i) => /card interest/i.test(i.title)));
+
+    const qa = localAnswer('What is my savings rate and burn rate?', { records: parsed.records, corrections: [] });
+    assert.ok(qa.text.includes('%'));
   });
 });

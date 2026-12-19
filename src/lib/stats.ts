@@ -419,3 +419,204 @@ function extractTopic(text: string): string {
   const m = text.match(/was\s+(?:my|a|an)?\s*([a-z\s]{4,40}?)(?:,|\.|not\b|$)/i);
   return m ? m[1].trim().toLowerCase().split(/\s+/).slice(-2).join(' ') : '';
 }
+
+export interface FinanceSummary {
+  hasFinanceSchema: boolean;
+  grossExpense: number;
+  refundTotal: number;
+  netSpending: number; // expense minus refund (excludes transfer, investment, loan_in, loan_repay)
+  transferTotal: number;
+  investmentTotal: number;
+  loanInTotal: number;
+  loanRepayTotal: number;
+  totalIncome: number;
+  recurringIncome: number;
+  oneOffIncome: number;
+  monthlyRecurringRunRate: number;
+  monthlyBurnRate: number;
+  personalBurnRate: number;
+  businessBurnRate: number;
+  personalSpend: number;
+  businessSpend: number;
+  savingsRate: number; // (totalIncome - netSpending) / totalIncome * 100
+  investmentRate: number; // investmentTotal / totalIncome * 100
+  latestBalanceInr?: number;
+  latestBalanceDate?: string;
+  runwayMonths?: number;
+  cardInterestTotal: number;
+  cardInterestCount: number;
+  cardInterestRecords: YearRecord[];
+  oneOffRecords: YearRecord[];
+  monthsCount: number;
+}
+
+export interface LinkedEventGroup {
+  linkId: string;
+  records: YearRecord[];
+  totalSpend: number;
+  totalIncome: number;
+  sources: string[];
+  dateRange: string;
+}
+
+/** One-off income: income_salary full_and_final, prizes, and grants are excluded from recurring run-rate. */
+export function isOneOffIncome(r: YearRecord): boolean {
+  if (r.direction !== 'income') return false;
+  const sub = (r.subcategory ?? '').toLowerCase();
+  const cat = r.category.toLowerCase();
+  if (cat === 'income_salary' && sub === 'full_and_final') return true;
+  if (sub === 'prize' || sub === 'prizes' || sub === 'grant' || sub === 'grants') return true;
+  return false;
+}
+
+export function isCardInterest(r: YearRecord): boolean {
+  return (
+    (r.subcategory ?? '').toLowerCase() === 'card_interest' ||
+    r.category.toLowerCase() === 'fees_interest'
+  );
+}
+
+/** Compute finance metrics from the new amount_inr + direction + balance_inr schema. */
+export function computeFinanceSummary(records: YearRecord[]): FinanceSummary {
+  let hasFinanceSchema = false;
+  let grossExpense = 0;
+  let refundTotal = 0;
+  let transferTotal = 0;
+  let investmentTotal = 0;
+  let loanInTotal = 0;
+  let loanRepayTotal = 0;
+  let totalIncome = 0;
+  let recurringIncome = 0;
+  let oneOffIncome = 0;
+  let personalSpend = 0;
+  let businessSpend = 0;
+  let latestBalanceInr: number | undefined;
+  let latestBalanceDate: string | undefined;
+  let cardInterestTotal = 0;
+  const cardInterestRecords: YearRecord[] = [];
+  const oneOffRecords: YearRecord[] = [];
+
+  for (const r of records) {
+    if (r.direction || r.amount_inr != null || r.balance_inr != null) {
+      hasFinanceSchema = true;
+    }
+    const amt = r.amount_inr ?? r.spend_inr ?? 0;
+    const dir = r.direction?.toLowerCase();
+
+    if (dir === 'expense' || (!dir && r.spend_inr != null && r.spend_inr > 0)) {
+      grossExpense += amt;
+      if ((r.expense_type ?? '').toLowerCase() === 'business') businessSpend += amt;
+      else personalSpend += amt;
+    } else if (dir === 'refund' || (!dir && r.spend_inr != null && r.spend_inr < 0)) {
+      const refAmt = r.amount_inr ?? Math.abs(r.spend_inr ?? 0);
+      refundTotal += refAmt;
+      if ((r.expense_type ?? '').toLowerCase() === 'business') businessSpend -= refAmt;
+      else personalSpend -= refAmt;
+    } else if (dir === 'transfer') {
+      transferTotal += amt;
+    } else if (dir === 'investment') {
+      investmentTotal += amt;
+    } else if (dir === 'loan_in') {
+      loanInTotal += amt;
+    } else if (dir === 'loan_repay') {
+      loanRepayTotal += amt;
+    } else if (dir === 'income') {
+      totalIncome += amt;
+      if (isOneOffIncome(r)) {
+        oneOffIncome += amt;
+        oneOffRecords.push(r);
+      } else {
+        recurringIncome += amt;
+      }
+    }
+
+    if (isCardInterest(r)) {
+      cardInterestTotal += amt;
+      cardInterestRecords.push(r);
+    }
+
+    if (r.balance_inr != null) {
+      if (!latestBalanceDate || r.date >= latestBalanceDate) {
+        latestBalanceDate = r.date;
+        latestBalanceInr = r.balance_inr;
+      }
+    }
+  }
+
+  const netSpending = Math.max(0, grossExpense - refundTotal);
+  const monthsCount = Math.max(1, monthsCovered(records).length);
+  const monthlyBurnRate = netSpending / monthsCount;
+  const personalBurnRate = Math.max(0, personalSpend) / monthsCount;
+  const businessBurnRate = Math.max(0, businessSpend) / monthsCount;
+  const monthlyRecurringRunRate = recurringIncome / monthsCount;
+  const savingsRate = totalIncome > 0 ? ((totalIncome - netSpending) / totalIncome) * 100 : 0;
+  const investmentRate = totalIncome > 0 ? (investmentTotal / totalIncome) * 100 : 0;
+  const runwayMonths =
+    latestBalanceInr != null && monthlyBurnRate > 0
+      ? latestBalanceInr / monthlyBurnRate
+      : undefined;
+
+  return {
+    hasFinanceSchema,
+    grossExpense,
+    refundTotal,
+    netSpending,
+    transferTotal,
+    investmentTotal,
+    loanInTotal,
+    loanRepayTotal,
+    totalIncome,
+    recurringIncome,
+    oneOffIncome,
+    monthlyRecurringRunRate,
+    monthlyBurnRate,
+    personalBurnRate,
+    businessBurnRate,
+    personalSpend: Math.max(0, personalSpend),
+    businessSpend: Math.max(0, businessSpend),
+    savingsRate,
+    investmentRate,
+    latestBalanceInr,
+    latestBalanceDate,
+    runwayMonths,
+    cardInterestTotal,
+    cardInterestCount: cardInterestRecords.length,
+    cardInterestRecords,
+    oneOffRecords,
+    monthsCount,
+  };
+}
+
+/** Group records that share a link_id (EVT-*) to join finance, calendar, and journal rows. */
+export function groupLinkedEvents(records: YearRecord[]): LinkedEventGroup[] {
+  const map = new Map<string, YearRecord[]>();
+  for (const r of records) {
+    if (!r.link_id) continue;
+    const list = map.get(r.link_id) ?? [];
+    list.push(r);
+    map.set(r.link_id, list);
+  }
+  const groups: LinkedEventGroup[] = [];
+  for (const [linkId, list] of map.entries()) {
+    const sorted = [...list].sort((a, b) => a.date.localeCompare(b.date));
+    let totalSpend = 0;
+    let totalIncome = 0;
+    const sources = new Set<string>();
+    for (const r of sorted) {
+      sources.add(r.source);
+      if (r.spend_inr != null) totalSpend += r.spend_inr;
+      if (r.direction === 'income' && r.amount_inr != null) totalIncome += r.amount_inr;
+    }
+    const first = sorted[0]?.date ?? '';
+    const last = sorted[sorted.length - 1]?.date ?? '';
+    groups.push({
+      linkId,
+      records: sorted,
+      totalSpend,
+      totalIncome,
+      sources: [...sources],
+      dateRange: first === last ? first : `${first} → ${last}`,
+    });
+  }
+  return groups.sort((a, b) => (a.records[0]?.date ?? '').localeCompare(b.records[0]?.date ?? ''));
+}

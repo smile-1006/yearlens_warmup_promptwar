@@ -64,16 +64,29 @@ export function RecordDrawer({ record, onClose }: { record: YearRecord | null; o
         ) : (
           <dl className="flex flex-col gap-3 text-sm">
             <Row label="Date">{monthLabel(record.date)} · {record.date}</Row>
-            <Row label="Source">{record.source}</Row>
-            <Row label="Category">{record.category}</Row>
+            {record.row_id && <Row label="Row ID">{record.row_id}</Row>}
+            <Row label="Source">{record.source}{record.account ? ` · ${record.account}` : ''}</Row>
+            <Row label="Category">
+              {record.category}
+              {record.subcategory ? ` / ${record.subcategory}` : ''}
+            </Row>
+            {record.merchant && <Row label="Merchant">{record.merchant}</Row>}
+            {record.link_id && <Row label="Linked Event">{record.link_id}</Row>}
             {record.project && <Row label="Project">{record.project}</Row>}
             <Row label="Text">{record.description || <em className="text-stone-500">No text</em>}</Row>
+            {record.raw_narration && <Row label="Raw Narration"><span className="font-mono text-xs">{record.raw_narration}</span></Row>}
             <div className="grid grid-cols-2 gap-3">
               {record.hours != null && <Row label="Hours">{record.hours}</Row>}
               {record.sleep_hours != null && <Row label="Sleep (h)">{record.sleep_hours}</Row>}
               {record.mood != null && <Row label="Mood">{record.mood}/5</Row>}
               {record.energy != null && <Row label="Energy">{record.energy}/5</Row>}
-              {record.spend_inr != null && <Row label="Spend">₹{record.spend_inr.toLocaleString('en-IN')}</Row>}
+              {record.amount_inr != null && (
+                <Row label={`Amount (${record.direction ?? 'inr'})`}>₹{record.amount_inr.toLocaleString('en-IN')}</Row>
+              )}
+              {record.spend_inr != null && <Row label="Net Spend">₹{record.spend_inr.toLocaleString('en-IN')}</Row>}
+              {record.balance_inr != null && <Row label="Balance">₹{record.balance_inr.toLocaleString('en-IN')}</Row>}
+              {record.necessity && <Row label="Necessity">{record.necessity}</Row>}
+              {record.expense_type && <Row label="Expense Type">{record.expense_type}</Row>}
             </div>
             {record.tags && <Row label="Tags">{record.tags}</Row>}
             {record.private && (

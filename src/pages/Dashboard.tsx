@@ -14,12 +14,30 @@ import {
   ReferenceLine,
   Legend,
 } from 'recharts';
-import { CheckCircle2, Circle, AlertTriangle, Lock, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Circle, AlertTriangle, Lock, ShieldCheck, FileSpreadsheet } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Badge, EmptyState, Button, Spinner } from '../components/ui';
-import { monthlyStats, computeDrainScores, monthsCovered, correlation, isMeeting } from '../lib/stats';
+import {
+  monthlyStats,
+  computeDrainScores,
+  monthsCovered,
+  correlation,
+  isMeeting,
+  computeFinanceSummary,
+  groupLinkedEvents,
+} from '../lib/stats';
+import { localInsights } from '../lib/localEngine';
 import { monthLabel, monthFullName } from '../lib/dates';
 import { RecordDrawer } from '../components/RecordDrawer';
+import {
+  CsvWorkingFlow,
+  FinanceKpiGrid,
+  ClickableCsvInsights,
+  LinkedEventsPanel,
+  CsvQaPanel,
+  MappingDashboardView,
+  DictionaryDashboardView,
+} from '../components/CsvDashboardExtras';
 import type { YearRecord } from '../lib/types';
 
 function round1(n: number): number {
@@ -27,9 +45,31 @@ function round1(n: number): number {
 }
 
 export default function Dashboard() {
-  const { visibleRecords, records, privateCount, privacyMode, insights, chat, plan, stories, seeding } = useStore();
+  const {
+    visibleRecords,
+    records,
+    privateCount,
+    privacyMode,
+    insights,
+    corrections,
+    chat,
+    plan,
+    stories,
+    seeding,
+    activeDataset,
+    categoryMappingRules,
+    dataDictionary,
+  } = useStore();
   const [drawerRecord, setDrawerRecord] = useState<YearRecord | null>(null);
   const [panelMonth, setPanelMonth] = useState<string | null>(null);
+
+  const fin = useMemo(() => computeFinanceSummary(visibleRecords), [visibleRecords]);
+  const linkedEvents = useMemo(() => groupLinkedEvents(visibleRecords), [visibleRecords]);
+  const activeInsights = useMemo(() => {
+    if (insights && insights.insights.length > 0) return insights.insights;
+    if (visibleRecords.length > 0) return localInsights({ records: visibleRecords, corrections }).insights;
+    return [];
+  }, [insights, visibleRecords, corrections]);
 
   const stats = useMemo(() => {
     const s = monthlyStats(visibleRecords);
@@ -114,11 +154,65 @@ export default function Dashboard() {
     if (found) setPanelMonth(found.ym);
   };
 
-  if (seeding && records.length === 0) {
+  if (seeding && records.length === 0 && !activeDataset) {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="font-display text-2xl font-bold">Overview</h1>
         <Spinner label="Loading your 2026 sample year" />
+      </div>
+    );
+  }
+
+  if (activeDataset?.kind === 'mapping') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <FileSpreadsheet size={20} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">
+              {activeDataset.filename}
+            </h1>
+            <Badge tone="blue">{activeDataset.title}</Badge>
+          </div>
+          <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{activeDataset.description}</p>
+        </div>
+        <CsvWorkingFlow dataset={activeDataset} mappingCount={categoryMappingRules.length} />
+        <MappingDashboardView rules={categoryMappingRules} dataset={activeDataset} />
+        <CsvQaPanel
+          dataset={activeDataset}
+          records={[]}
+          corrections={corrections}
+          mappingRules={categoryMappingRules}
+          dictionaryEntries={dataDictionary}
+          onOpenEvidence={setDrawerRecord}
+        />
+      </div>
+    );
+  }
+
+  if (activeDataset?.kind === 'dictionary') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <FileSpreadsheet size={20} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">
+              {activeDataset.filename}
+            </h1>
+            <Badge tone="blue">{activeDataset.title}</Badge>
+          </div>
+          <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{activeDataset.description}</p>
+        </div>
+        <CsvWorkingFlow dataset={activeDataset} mappingCount={categoryMappingRules.length} />
+        <DictionaryDashboardView entries={dataDictionary} dataset={activeDataset} />
+        <CsvQaPanel
+          dataset={activeDataset}
+          records={[]}
+          corrections={corrections}
+          mappingRules={categoryMappingRules}
+          dictionaryEntries={dataDictionary}
+          onOpenEvidence={setDrawerRecord}
+        />
       </div>
     );
   }
@@ -145,9 +239,15 @@ export default function Dashboard() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Overview</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <FileSpreadsheet size={20} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">
+              {activeDataset ? activeDataset.filename : 'Overview'}
+            </h1>
+            {activeDataset && <Badge tone="blue">{activeDataset.title}</Badge>}
+          </div>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
-            Your year at a glance — {visibleRecords.length} rows across {kpis.monthsCount} month{kpis.monthsCount === 1 ? '' : 's'}
+            {visibleRecords.length} rows across {kpis.monthsCount} month{kpis.monthsCount === 1 ? '' : 's'}
             {isShareable && privateCount > 0 ? ` (${privateCount} private hidden)` : ''}.
           </p>
         </div>
@@ -164,6 +264,20 @@ export default function Dashboard() {
           </Badge>
         </div>
       </div>
+
+      {activeDataset && (
+        <CsvWorkingFlow dataset={activeDataset} mappingCount={categoryMappingRules.length} />
+      )}
+
+      {fin.hasFinanceSchema && <FinanceKpiGrid fin={fin} />}
+
+      {activeDataset && (
+        <ClickableCsvInsights
+          filename={activeDataset.filename}
+          insights={activeInsights}
+          onOpenEvidence={setDrawerRecord}
+        />
+      )}
 
       {/* KPI cards */}
       <section aria-label="Key metrics" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -316,6 +430,21 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </ChartCard>
       </div>
+
+      {linkedEvents.length > 0 && (
+        <LinkedEventsPanel groups={linkedEvents} onOpenEvidence={setDrawerRecord} />
+      )}
+
+      {activeDataset && (
+        <CsvQaPanel
+          dataset={activeDataset}
+          records={visibleRecords}
+          corrections={corrections}
+          mappingRules={categoryMappingRules}
+          dictionaryEntries={dataDictionary}
+          onOpenEvidence={setDrawerRecord}
+        />
+      )}
 
       {panelMonth && (
         <Card>

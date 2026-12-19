@@ -1,0 +1,24 @@
+column,type_or_values,description,how_it_is_used
+row_id,text,Unique row id. Three rows intentionally repeat (overlapping exports): dedupe on row_id,Dedupe key
+date,date YYYY-MM-DD,Transaction or event date,"Time axis, monthly grouping"
+source,bank|card|journal|calendar|activity|project_log|retro,Where the row came from,Join sources; finance vs life data
+account,text,HDFC Savings or ICICI Credit Card (blank for non-finance rows),Balance runs on HDFC Savings only
+category,text,Standardised category (see category_mapping.csv),"Group spending, find drivers"
+subcategory,text,Finer category,Drill-down
+merchant,text,Cleaned merchant name,Pattern and subscription detection
+raw_narration,text,"Messy bank-style text, the input to mapping",Shows how raw text maps to category via regex
+description,text,Human readable description,Text evidence for the LLM
+direction,expense|income|investment|transfer|refund|loan_in|loan_repay,Money flow type,"SPENDING = expense minus refund only. Never count transfer, investment or loans as spending"
+amount_inr,number >0,"Always positive, direction gives the sign",Aggregation
+payment_mode,UPI|Card|NEFT|NetBanking|AutoDebit,How it was paid,Behavior patterns
+necessity,need|want|saving|neutral,Need vs want,Discretionary spend analysis
+expense_type,personal|business,Personal or startup expense,Separate burn rate from living cost
+balance_inr,number,Running HDFC Savings balance after the row,Runway and cash-flow insight
+project,text,Project name,Link work hours to income
+link_id,text,"EVT-* id shared by finance, calendar and journal rows of the same event",DATA MAPPING KEY: join money to life events
+hours,number,Hours worked / event duration,Workload
+sleep_hours,number,Sleep hours on journal rows,Drain detection
+mood,1-5,Mood on journal/key rows,Drain detection
+energy,1-5,Energy on journal/key rows,Drain detection
+private,yes|no,Private rows must never reach the story,Privacy filter
+tags,text ; separated,Free tags,Themes and turning points

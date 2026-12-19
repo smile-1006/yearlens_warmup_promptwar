@@ -17,6 +17,10 @@ import {
   ShieldCheck,
   Menu,
   X,
+  FileSpreadsheet,
+  Tags,
+  BookOpen,
+  Plus,
 } from 'lucide-react';
 import { useStore } from '../store/store';
 import { clearSession, getClaudeKey } from '../lib/storage';
@@ -32,11 +36,27 @@ const NAV = [
 ];
 
 export default function AppLayout() {
-  const { session, setSession, privacyMode, togglePrivacyMode, privateCount, records } = useStore();
+  const {
+    session,
+    setSession,
+    privacyMode,
+    togglePrivacyMode,
+    privateCount,
+    records,
+    datasets,
+    activeCsvId,
+    setActiveCsvId,
+  } = useStore();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const hasKey = Boolean(getClaudeKey());
   const isShareable = privacyMode === 'shareable';
+
+  const selectCsv = (id: string) => {
+    setActiveCsvId(id);
+    setMenuOpen(false);
+    navigate('/');
+  };
 
   const logout = () => {
     clearSession();
@@ -142,6 +162,62 @@ export default function AppLayout() {
     </nav>
   );
 
+  const csvList = (
+    <div className="mt-4 border-t border-stone-200 pt-3 dark:border-stone-700">
+      <div className="mb-2 flex items-center justify-between px-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+          CSV Datasets ({datasets.length})
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setMenuOpen(false);
+            navigate('/data');
+          }}
+          title="Upload another CSV"
+          className="inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-primary-900/30"
+        >
+          <Plus size={12} aria-hidden="true" />
+          Add
+        </button>
+      </div>
+      <div className="flex max-h-52 flex-col gap-1 overflow-y-auto pr-0.5" role="list" aria-label="CSV datasets">
+        {datasets.map((ds) => {
+          const isActive = ds.id === activeCsvId;
+          const count =
+            ds.kind === 'mapping'
+              ? ds.mappingRules?.length ?? 0
+              : ds.kind === 'dictionary'
+              ? ds.dictionaryEntries?.length ?? 0
+              : ds.records.length;
+          const Icon =
+            ds.kind === 'mapping' ? Tags : ds.kind === 'dictionary' ? BookOpen : FileSpreadsheet;
+          return (
+            <button
+              key={ds.id}
+              type="button"
+              onClick={() => selectCsv(ds.id)}
+              aria-current={isActive ? 'true' : undefined}
+              className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
+                isActive
+                  ? 'bg-primary-50 font-semibold text-primary-800 ring-1 ring-primary-200 dark:bg-primary-900/40 dark:text-primary-100 dark:ring-primary-700'
+                  : 'text-stone-700 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700/60'
+              }`}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Icon size={14} className="shrink-0 opacity-80" aria-hidden="true" />
+                <span className="truncate">{ds.filename}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-stone-200/80 px-1.5 py-0.5 font-mono text-[10px] text-stone-700 dark:bg-stone-700 dark:text-stone-200">
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-stone-50 text-stone-800 dark:bg-stone-900 dark:text-stone-100">
       <a
@@ -154,7 +230,7 @@ export default function AppLayout() {
       {/* Desktop sidebar */}
       <aside
         aria-label="Sidebar"
-        className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-800 lg:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-800 lg:flex"
       >
         <div className="mb-5 flex items-center gap-2 px-2">
           <Sparkles size={22} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
@@ -163,6 +239,7 @@ export default function AppLayout() {
           </span>
         </div>
         {nav}
+        {csvList}
         <div className="mt-auto flex flex-col gap-3 pt-4">
           {privacyToggle}
           <div className="px-2">
@@ -210,6 +287,7 @@ export default function AppLayout() {
         >
           <div className="mb-3">{privacyToggle}</div>
           {nav}
+          {csvList}
         </div>
       )}
 

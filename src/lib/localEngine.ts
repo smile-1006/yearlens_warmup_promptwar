@@ -20,6 +20,8 @@ import {
   applyCorrections,
   monthsCovered,
   sleepMoodPoints,
+  computeFinanceSummary,
+  groupLinkedEvents,
 } from './stats.ts';
 import { monthLabel, monthFullName } from './dates.ts';
 
@@ -223,6 +225,95 @@ export function localInsights({ records, corrections }: EngineContext): Insights
     insights.push(turning);
   }
 
+  // Finance insights for new schema (amount_inr + direction + balance_inr)
+  const fin = computeFinanceSummary(active);
+  if (fin.hasFinanceSchema) {
+    const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+    const incomeRows = active.filter((r) => r.direction === 'income');
+    const sipRows = active.filter((r) => r.direction === 'investment');
+    const expenseRows = active.filter((r) => r.direction === 'expense' || r.direction === 'refund');
+
+    // 1. Savings rate
+    if (fin.totalIncome > 0) {
+      insights.push({
+        title: `Net savings rate is ${fin.savingsRate.toFixed(1)}% (${fin.investmentRate.toFixed(1)}% into SIPs)`,
+        type: fin.savingsRate >= 20 ? 'energy' : 'blind_spot',
+        finding:
+          `Across ${inr(fin.totalIncome)} total income and ${inr(fin.netSpending)} net spending (expenses minus refunds, excluding transfers/SIPs/loans), ` +
+          `you retained ${inr(fin.totalIncome - fin.netSpending)} (${fin.savingsRate.toFixed(1)}%) and invested ${inr(fin.investmentTotal)} in SIPs.`,
+        stat: `${fin.savingsRate.toFixed(1)}%`,
+        statLabel: 'Net savings rate',
+        evidence: [...sipRows.slice(0, 3), ...incomeRows.slice(0, 3)].map((r) => r.id),
+        confidence: incomeRows.length >= 3 ? 'high' : 'medium',
+        caveat: 'Transfers (credit card bill payments), SIP investments, and family loans are excluded from spending.',
+      });
+    }
+
+    // 2. Burn rate (personal vs business)
+    insights.push({
+      title: `Monthly burn rate averages ${inr(fin.monthlyBurnRate)}/mo`,
+      type: 'pattern',
+      finding:
+        `Net spending across ${fin.monthsCount} months totals ${inr(fin.netSpending)} ` +
+        `(${inr(fin.grossExpense)} expenses minus ${inr(fin.refundTotal)} refunds): ` +
+        `${inr(fin.personalBurnRate)}/mo personal and ${inr(fin.businessBurnRate)}/mo business.`,
+      stat: `${inr(fin.monthlyBurnRate)}/mo`,
+      statLabel: 'Monthly burn rate',
+      evidence: expenseRows.slice(0, 6).map((r) => r.id),
+      confidence: expenseRows.length >= 20 ? 'high' : 'medium',
+      caveat: 'Annual or lumpy items (insurance, travel, incorporation) raise the 12-month average.',
+    });
+
+    // 3. Runway months
+    if (fin.latestBalanceInr != null && fin.runwayMonths != null) {
+      const balRows = active.filter((r) => r.balance_inr != null).slice(-4);
+      insights.push({
+        title: `Current balance gives ~${fin.runwayMonths.toFixed(1)} months of runway`,
+        type: fin.runwayMonths < 2 ? 'drain' : 'pattern',
+        finding:
+          `Latest HDFC Savings balance (${fin.latestBalanceDate}) is ${inr(fin.latestBalanceInr)}. ` +
+          `At the ${inr(fin.monthlyBurnRate)}/mo average burn rate, that covers ${fin.runwayMonths.toFixed(1)} months without new income.`,
+        stat: `${fin.runwayMonths.toFixed(1)} mo`,
+        statLabel: `Balance ${inr(fin.latestBalanceInr)}`,
+        evidence: balRows.map((r) => r.id),
+        confidence: 'high',
+        caveat: 'Runway uses HDFC Savings balance_inr only and assumes average monthly burn continues.',
+      });
+    }
+
+    // 4. Recurring vs one-off income
+    if (fin.totalIncome > 0) {
+      insights.push({
+        title: `Recurring run-rate is ${inr(fin.monthlyRecurringRunRate)}/mo (${inr(fin.oneOffIncome)} one-offs excluded)`,
+        type: 'turning_point',
+        finding:
+          `Of ${inr(fin.totalIncome)} total inflows, ${inr(fin.recurringIncome)} is recurring/operating income ` +
+          `and ${inr(fin.oneOffIncome)} comes from one-offs (F&F settlement, hackathon prize, startup grant) excluded from run-rate.`,
+        stat: `${inr(fin.monthlyRecurringRunRate)}/mo`,
+        statLabel: 'Recurring run-rate',
+        evidence: [...fin.oneOffRecords, ...incomeRows.slice(0, 3)].slice(0, 6).map((r) => r.id),
+        confidence: 'high',
+        caveat: 'Client consulting invoices are counted in operating income even though timing is lumpy.',
+      });
+    }
+
+    // 5. Card interest
+    if (fin.cardInterestTotal > 0) {
+      insights.push({
+        title: `Credit card interest cost ${inr(fin.cardInterestTotal)} after a partial bill payment`,
+        type: 'blind_spot',
+        finding:
+          `You paid ${inr(fin.cardInterestTotal)} in ICICI Bank finance charges across ${fin.cardInterestCount} event${fin.cardInterestCount === 1 ? '' : 's'} — ` +
+          `triggered by carrying a partial balance on the credit card bill.`,
+        stat: inr(fin.cardInterestTotal),
+        statLabel: 'Card interest paid',
+        evidence: fin.cardInterestRecords.map((r) => r.id),
+        confidence: 'high',
+        caveat: 'Card bill transfers themselves are excluded from spending; only the underlying purchases and interest fee count.',
+      });
+    }
+  }
+
   // Thin evidence: categories with < 3 records
   const catCounts = new Map<string, number>();
   for (const r of active) {
@@ -245,7 +336,7 @@ export function localInsights({ records, corrections }: EngineContext): Insights
 
   return {
     summary,
-    insights: insights.slice(0, 6),
+    insights: fin.hasFinanceSchema ? insights : insights.slice(0, 6),
     thin_evidence: thin,
     engine: 'local',
     createdAt: Date.now(),
@@ -315,6 +406,58 @@ export function localAnswer(question: string, ctx: EngineContext): { text: strin
   const exclusionNote = excluded.length > 0
     ? `\n\nNote: ${excluded.length} record${excluded.length === 1 ? '' : 's'} excluded by your correction ("${corrections[corrections.length - 1]?.text ?? ''}"): ${evIds(excluded).join(', ')}.`
     : '';
+
+  const fin = computeFinanceSummary(active);
+  const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
+  if (fin.hasFinanceSchema && /saving|sip|invest/.test(q)) {
+    const sipRows = active.filter((r) => r.direction === 'investment');
+    return {
+      text: `Net savings rate is ${fin.savingsRate.toFixed(1)}% (${inr(fin.totalIncome - fin.netSpending)} retained out of ${inr(fin.totalIncome)} income, after ${inr(fin.netSpending)} net spending). Mutual fund SIP investments total ${inr(fin.investmentTotal)} (${fin.investmentRate.toFixed(1)}% of income), excluded from spending.${exclusionNote}`,
+      evidence: evIds(sipRows.slice(0, 6)),
+    };
+  }
+  if (fin.hasFinanceSchema && /burn|runway|balance/.test(q)) {
+    const balRows = active.filter((r) => r.balance_inr != null).slice(-5);
+    return {
+      text: `Monthly burn rate averages ${inr(fin.monthlyBurnRate)}/mo (${inr(fin.personalBurnRate)}/mo personal, ${inr(fin.businessBurnRate)}/mo business; ${inr(fin.grossExpense)} expenses minus ${inr(fin.refundTotal)} refunds). ` +
+        (fin.latestBalanceInr != null && fin.runwayMonths != null
+          ? `Latest HDFC Savings balance (${fin.latestBalanceDate}) is ${inr(fin.latestBalanceInr)}, giving ~${fin.runwayMonths.toFixed(1)} months of runway.${exclusionNote}`
+          : exclusionNote),
+      evidence: evIds(balRows),
+    };
+  }
+  if (fin.hasFinanceSchema && /recurring|one-?off|income|salary|grant|prize|run-?rate/.test(q)) {
+    const incRows = active.filter((r) => r.direction === 'income');
+    return {
+      text: `Total income is ${inr(fin.totalIncome)}: ${inr(fin.recurringIncome)} recurring/operating (${inr(fin.monthlyRecurringRunRate)}/mo run-rate) and ${inr(fin.oneOffIncome)} one-offs excluded from run-rate (${fin.oneOffRecords.map((r) => `${r.subcategory ?? r.category}: ${inr(r.amount_inr ?? 0)}`).join(', ') || 'none'}).${exclusionNote}`,
+      evidence: evIds([...fin.oneOffRecords, ...incRows.slice(0, 4)].slice(0, 6)),
+    };
+  }
+  if (fin.hasFinanceSchema && /interest|card|finance charge|partial/.test(q)) {
+    if (fin.cardInterestRecords.length === 0) {
+      return { text: `No credit card interest charges found in these records.${exclusionNote}`, evidence: [] };
+    }
+    const related = active.filter((r) => r.link_id === 'EVT-CARDBILL');
+    const ev = related.length > 0 ? related : fin.cardInterestRecords;
+    return {
+      text: `Credit card interest paid: ${inr(fin.cardInterestTotal)} across ${fin.cardInterestCount} charge(s), linked to a partial credit card bill payment (${ev.map((r) => `${r.date}: ${r.description}`).join('; ')}).${exclusionNote}`,
+      evidence: evIds(ev.slice(0, 6)),
+    };
+  }
+  if (/link_id|linked|evt-|join|event/.test(q)) {
+    const groups = groupLinkedEvents(active);
+    if (groups.length === 0) {
+      return { text: `No linked events (link_id) found in this dataset.${exclusionNote}`, evidence: [] };
+    }
+    const lines = groups.slice(0, 6).map(
+      (g) => `• ${g.linkId} (${g.dateRange}): ${g.records.length} rows across ${g.sources.join(', ')}${g.totalSpend > 0 ? `, spend ${inr(g.totalSpend)}` : ''}${g.totalIncome > 0 ? `, income ${inr(g.totalIncome)}` : ''}`
+    );
+    return {
+      text: `Found ${groups.length} linked events joining finance, calendar, and journal rows via link_id:\n${lines.join('\n')}${exclusionNote}`,
+      evidence: evIds(groups.slice(0, 3).flatMap((g) => g.records.slice(0, 2))),
+    };
+  }
 
   if (/meeting|calendar|call/.test(q)) {
     const rM = correlation(stats.map((s) => s.meetings), stats.map((s) => s.avgMood));

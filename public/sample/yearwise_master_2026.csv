@@ -1,0 +1,690 @@
+row_id,date,source,account,category,subcategory,merchant,raw_narration,description,direction,amount_inr,payment_mode,necessity,expense_type,balance_inr,project,link_id,hours,sleep_hours,mood,energy,private,tags
+R0001,2026-01-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-768835601,Gym membership,expense,1500,AutoDebit,want,personal,108500,,,,,,,no,recurring;exercise
+R0002,2026-01-02,project_log,,work,,,,Feature work and code review,,,,,,,Day Job Platform,,8.7,,,,no,work
+R0003,2026-01-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-374281998,Bike loan EMI,expense,6200,AutoDebit,need,personal,102300,,,,,,,no,recurring;debt
+R0004,2026-01-02,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/896487718/HP PETROL PUMP/hp@okaxis,Fuel,expense,792,UPI,need,personal,101508,,,,,,,no,
+R0005,2026-01-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 974575 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0006,2026-01-04,bank,HDFC Savings,transport,cab,Uber,UPI/953832589/UBER/uber@okaxis,Uber ride,expense,120,UPI,need,personal,101388,,,,,,,no,
+R0007,2026-01-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-841361655,Monthly rent,expense,22000,NEFT,need,personal,79388,,,,,,,no,recurring
+R0008,2026-01-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-894460042,Credit card bill payment (Dec 2025 spend),transfer,14200,NetBanking,neutral,personal,65188,,,,,,,no,card_bill
+R0009,2026-01-07,project_log,,work,,,,Architecture and planning,,,,,,,Day Job Platform,,8.6,,,,no,work
+R0010,2026-01-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 113703 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0011,2026-01-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-669125961,Broadband,expense,999,AutoDebit,need,personal,64189,,,,,,,no,recurring
+R0012,2026-01-08,project_log,,work,,,,Shipped release at day job,,,,,,,Day Job Platform,,9,7.0,4,4,no,milestone
+R0013,2026-01-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-131144123,Mobile recharge,expense,599,AutoDebit,need,personal,63590,,,,,,,no,recurring
+R0013,2026-01-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-131144123,Mobile recharge,expense,599,AutoDebit,need,personal,63590,,,,,,,no,recurring
+R0014,2026-01-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-599958518,Mutual fund SIP,investment,15000,AutoDebit,saving,personal,48590,,,,,,,no,recurring;saving
+R0015,2026-01-10,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 179165 AMAZON,Amazon order,expense,1086,Card,want,personal,,,,,,,,no,
+R0016,2026-01-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/367418253/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,43590,,,,,,,no,family
+R0017,2026-01-11,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/796831125/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,509,UPI,need,personal,43081,,,,,,,no,food
+R0018,2026-01-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/155677006/CSPDCL/cspdcl@okaxis,Electricity bill,expense,1577,UPI,need,personal,41504,,,,,,,no,recurring
+R0019,2026-01-13,bank,HDFC Savings,transport,cab,Uber,UPI/268417827/UBER/uber@okaxis,Uber ride,expense,227,UPI,need,personal,41277,,,,,,,no,
+R0020,2026-01-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 553981 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,personal,,,,,,,,no,recurring
+R0021,2026-01-15,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,6.9,5,4,no,mood
+R0022,2026-01-15,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,1,,,,no,meeting
+R0023,2026-01-15,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/499210079/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1102,UPI,need,personal,40175,,,,,,,no,food
+R0024,2026-01-15,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 659048 ZOMATO,Zomato lunch at desk,expense,392,Card,want,personal,,,,,,,,no,food
+R0025,2026-01-16,activity,,health,,,,Gym strength session,,,,,,,,,0.8,,,,no,exercise
+R0026,2026-01-17,activity,,health,,,,Evening walk,,,,,,,,,0.9,,,,no,exercise
+R0027,2026-01-18,journal,,reflection,,,,"Too tired to think, rewrote the same paragraph three times",,,,,,,,,,6.9,2,4,no,mood
+R0028,2026-01-18,bank,HDFC Savings,insurance,health_insurance,Star Health,NETBANKING-STAR HEALTH-364755562,Annual health insurance premium,expense,18500,NetBanking,need,personal,21675,,,,,,,no,annual
+R0029,2026-01-19,bank,HDFC Savings,groceries,groceries,DMart,UPI/508835699/DMART/dmart@okaxis,DMart groceries,expense,674,UPI,need,personal,21001,,,,,,,no,food
+R0030,2026-01-19,bank,HDFC Savings,transport,cab,Uber,UPI/683858778/UBER/uber@okaxis,Uber ride,expense,268,UPI,need,personal,20733,,,,,,,no,
+R0031,2026-01-20,activity,,health,,,,Yoga class,,,,,,,,,1.4,,,,no,exercise
+R0032,2026-01-20,journal,,reflection,,,,Gave myself until March to decide whether to quit and build my startup full time,,,,,,,,EVT-RESIGN,,7.0,4,4,no,career
+R0033,2026-01-21,activity,,health,,,,Yoga class,,,,,,,,,1.2,,,,no,exercise
+R0034,2026-01-21,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,0.5,,,,no,meeting
+R0035,2026-01-21,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 494177 ZOMATO,Zomato dinner,expense,612,Card,want,personal,,,,,,,,no,food
+R0036,2026-01-21,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/716264657/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,729,UPI,need,personal,20004,,,,,,,no,health
+R0037,2026-01-24,calendar,,meeting,,,,Roadmap review,,,,,,,,,2,,,,no,meeting
+R0038,2026-01-24,bank,HDFC Savings,dining_out,cafe,Cafe Coffee Day,UPI/367716822/CAFE COFFEE DAY/cafe@okaxis,Cafe Coffee Day outing,expense,2089,UPI,want,personal,17915,,,,,,,no,social
+R0039,2026-01-25,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/114081254/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1563,UPI,need,personal,16352,,,,,,,no,food
+R0040,2026-01-25,bank,HDFC Savings,transport,cab,Ola,UPI/885102536/OLA/ola@okaxis,Ola ride,expense,154,UPI,need,personal,16198,,,,,,,no,
+R0041,2026-01-26,activity,,health,,,,Yoga class,,,,,,,,,1.5,,,,no,exercise
+R0042,2026-01-28,journal,,reflection,,,,Felt proud of what we shipped,,,,,,,,,,7.3,4,4,no,mood
+R0043,2026-01-30,bank,HDFC Savings,income_salary,salary,Acme Technologies,NEFT-ACME TECHNOLOGIES-332711848,Salary credit,income,110000,NEFT,neutral,personal,126198,,,,,,,no,salary
+R0044,2026-01-30,journal,,reflection,,,,"Some good work, some noise",,,,,,,,,,6.9,3,3,no,mood
+R0045,2026-01-30,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/538248859/HP PETROL PUMP/hp@okaxis,Fuel,expense,840,UPI,need,personal,125358,,,,,,,no,
+R0046,2026-01-31,calendar,,meeting,,,,Standup,,,,,,,,,0.5,,,,no,meeting
+R0047,2026-02-01,activity,,health,,,,Gym strength session,,,,,,,,,0.9,,,,no,exercise
+R0048,2026-02-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-400091911,Gym membership,expense,1500,AutoDebit,want,personal,123858,,,,,,,no,recurring;exercise
+R0049,2026-02-01,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/295502252/SWIGGY/swiggy@okaxis,Swiggy late-night order,expense,597,UPI,want,personal,123261,,,,,,,no,food;late_night
+R0050,2026-02-02,calendar,,meeting,,,,Investor call,,,,,,,,,2,,,,no,meeting
+R0051,2026-02-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-922191441,Bike loan EMI,expense,6200,AutoDebit,need,personal,117061,,,,,,,no,recurring;debt
+R0052,2026-02-02,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/518155132/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1173,UPI,need,personal,115888,,,,,,,no,food
+R0053,2026-02-02,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 373719 FLIPKART,Flipkart order,expense,2403,Card,want,personal,,,,,,,,no,impulse
+R0054,2026-02-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 111197 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0055,2026-02-03,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 930069 ZOMATO,Zomato lunch at desk,expense,582,Card,want,personal,,,,,,,,no,food;late_night
+R0056,2026-02-04,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/177236114/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,1028,UPI,need,personal,114860,,,,,,,no,food
+R0057,2026-02-04,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 378 AMAZON,Amazon order,expense,3829,Card,want,personal,,,,,,,,no,impulse
+R0058,2026-02-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-763493191,Monthly rent,expense,22000,NEFT,need,personal,92860,,,,,,,no,recurring
+R0059,2026-02-05,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/762984594/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,1290,UPI,need,personal,91570,,,,,,,no,food
+R0060,2026-02-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-577638687,"Credit card bill payment (Jan spend, full payment)",transfer,4808,NetBanking,neutral,personal,86762,,,,,,,no,card_bill
+R0061,2026-02-06,calendar,,meeting,,,,Sprint planning,,,,,,,,,1,,,,no,meeting
+R0062,2026-02-06,project_log,,work,,,,Architecture and planning,,,,,,,Day Job Platform,,10.4,,,,no,work
+R0063,2026-02-06,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/236042265/RAPIDO/rapido@okaxis,Rapido ride,expense,435,UPI,need,personal,86327,,,,,,,no,
+R0064,2026-02-07,journal,,reflection,,,,"Skipped lunch again, headache by evening",,,,,,,,,,6.0,2,2,no,mood
+R0065,2026-02-07,calendar,,meeting,,,,Investor call,,,,,,,,,1.5,,,,no,meeting
+R0066,2026-02-07,project_log,,work,,,,Bug fixing and release prep,,,,,,,Day Job Platform,,11.7,,,,no,work
+R0067,2026-02-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 992542 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0068,2026-02-07,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/101905740/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,652,UPI,need,personal,85675,,,,,,,no,food
+R0069,2026-02-07,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/105704940/SWIGGY/swiggy@okaxis,Swiggy late-night order,expense,644,UPI,want,personal,85031,,,,,,,no,food;late_night
+R0070,2026-02-07,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/324902078/HP PETROL PUMP/hp@okaxis,Fuel,expense,983,UPI,need,personal,84048,,,,,,,no,
+R0071,2026-02-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-930639914,Broadband,expense,999,AutoDebit,need,personal,83049,,,,,,,no,recurring
+R0072,2026-02-08,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/331371142/SWIGGY/swiggy@okaxis,Swiggy dinner,expense,431,UPI,want,personal,82618,,,,,,,no,food;late_night
+R0073,2026-02-09,journal,,reflection,,,,"Clear head, great focus today",,,,,,,,,,5.3,4,3,no,mood
+R0074,2026-02-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-278086998,Mobile recharge,expense,599,AutoDebit,need,personal,82019,,,,,,,no,recurring
+R0075,2026-02-09,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 761347 FLIPKART,Flipkart order,expense,2810,Card,want,personal,,,,,,,,no,impulse
+R0076,2026-02-09,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/410639063/HP PETROL PUMP/hp@okaxis,Fuel,expense,704,UPI,need,personal,81315,,,,,,,no,
+R0077,2026-02-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-436780590,Mutual fund SIP,investment,15000,AutoDebit,saving,personal,66315,,,,,,,no,recurring;saving
+R0078,2026-02-10,bank,HDFC Savings,transport,cab,Uber,UPI/313555786/UBER/uber@okaxis,Uber ride,expense,184,UPI,need,personal,66131,,,,,,,no,
+R0079,2026-02-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/678986789/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,61131,,,,,,,no,family
+R0080,2026-02-11,project_log,,work,,,,Sprint deadline then startup prototype until 2am,,,,,,,Day Job Platform,,13,4.0,2,2,no,deadline
+R0081,2026-02-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/827814929/CSPDCL/cspdcl@okaxis,Electricity bill,expense,1617,UPI,need,personal,59514,,,,,,,no,recurring
+R0082,2026-02-14,activity,,health,,,,Yoga class,,,,,,,,,0.8,,,,no,exercise
+R0083,2026-02-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 872680 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,personal,,,,,,,,no,recurring
+R0084,2026-02-14,journal,,reflection,,,,"Scared about runway and rent if I quit, cannot stop doing the maths",,,,,,,,EVT-RESIGN,,4.5,2,2,yes,money
+R0085,2026-02-15,calendar,,meeting,,,,Standup,,,,,,,,,1.5,,,,no,meeting
+R0086,2026-02-15,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/319880330/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,370,UPI,need,personal,59144,,,,,,,no,health
+R0087,2026-02-16,calendar,,meeting,,,,Investor call,,,,,,,,,1,,,,no,meeting
+R0088,2026-02-16,card,ICICI Credit Card,shopping,clothing,Myntra,POS 65243 MYNTRA,Refund for returned order,refund,1299,Card,want,personal,,,,,,,,no,refund
+R0089,2026-02-17,card,ICICI Credit Card,shopping,clothing,Myntra,POS 571141 MYNTRA,Myntra order,expense,2522,Card,want,personal,,,,,,,,no,impulse
+R0090,2026-02-17,bank,HDFC Savings,transport,cab,Uber,UPI/311397262/UBER/uber@okaxis,Uber ride,expense,365,UPI,need,personal,58779,,,,,,,no,
+R0091,2026-02-18,calendar,,meeting,,,,Standup,,,,,,,,,1,,,,no,meeting
+R0092,2026-02-19,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 483093 SWIGGY,Swiggy dinner,expense,671,Card,want,personal,,,,,,,,no,food;late_night
+R0093,2026-02-20,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 822140 SWIGGY,Swiggy dinner,expense,403,Card,want,personal,,,,,,,,no,food;late_night
+R0094,2026-02-21,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 160839 SWIGGY,Swiggy dinner,expense,662,Card,want,personal,,,,,,,,no,food;late_night
+R0095,2026-02-21,bank,HDFC Savings,dining_out,restaurant,Barbeque Nation,UPI/487824738/BARBEQUE NATION/barbeque@okaxis,Barbeque Nation outing,expense,1712,UPI,want,personal,57067,,,,,,,no,social
+R0096,2026-02-22,journal,,reflection,,,,"Neither great nor bad, got the basics done",,,,,,,,,,6.0,3,3,no,mood
+R0097,2026-02-22,calendar,,meeting,,,,Roadmap review,,,,,,,,,2,,,,no,meeting
+R0098,2026-02-24,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/545502692/RAPIDO/rapido@okaxis,Rapido ride,expense,157,UPI,need,personal,56910,,,,,,,no,
+R0099,2026-02-25,journal,,reflection,,,,"Energy was high, finished early and went for a walk",,,,,,,,,,5.6,4,3,no,mood
+R0100,2026-02-25,activity,,health,,,,"Skipped gym again, no time",,,,,,,,,0,,,,no,exercise
+R0101,2026-02-26,calendar,,meeting,,,,Client sync,,,,,,,,,0.5,,,,no,meeting
+R0102,2026-02-27,bank,HDFC Savings,income_salary,salary,Acme Technologies,NEFT-ACME TECHNOLOGIES-278193952,Salary credit,income,110000,NEFT,neutral,personal,166910,,,,,,,no,salary
+R0103,2026-03-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-256446233,Gym membership,expense,1500,AutoDebit,want,personal,165410,,,,,,,no,recurring;exercise
+R0104,2026-03-01,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 265919 SWIGGY,Swiggy late-night order,expense,722,Card,want,personal,,,,,,,,no,food;late_night
+R0105,2026-03-02,journal,,reflection,,,,"Skipped lunch again, headache by evening",,,,,,,,,,5.1,2,2,no,mood
+R0106,2026-03-02,calendar,,meeting,,,,Standup,,,,,,,,,1.5,,,,no,meeting
+R0107,2026-03-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-169943232,Bike loan EMI,expense,6200,AutoDebit,need,personal,159210,,,,,,,no,recurring;debt
+R0108,2026-03-03,activity,,health,,,,Evening walk,,,,,,,,,0.9,,,,no,exercise
+R0109,2026-03-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 326042 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0110,2026-03-05,calendar,,meeting,,,,Client sync,,,,,,,,,1,,,,no,meeting
+R0111,2026-03-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-423581868,Monthly rent,expense,22000,NEFT,need,personal,137210,,,,,,,no,recurring
+R0112,2026-03-05,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 676897 AMAZON,Amazon order,expense,3886,Card,want,personal,,,,,,,,no,impulse
+R0113,2026-03-05,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/747584427/HP PETROL PUMP/hp@okaxis,Fuel,expense,779,UPI,need,personal,136431,,,,,,,no,
+R0114,2026-03-05,project_log,,work,,,,"Production incident, three escalations in one day",,,,,,,Day Job Platform,,12,5.0,2,2,no,deadline
+R0115,2026-03-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-729364387,"Credit card bill payment (Feb spend, full payment)",transfer,15301,NetBanking,neutral,personal,121130,,,,,,,no,card_bill
+R0116,2026-03-06,journal,,reflection,,,,Counting days until the weekend,,,,,,,,,,5.0,2,2,no,mood
+R0117,2026-03-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 632595 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0118,2026-03-07,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 927525 AMAZON,Amazon order,expense,2138,Card,want,personal,,,,,,,,no,impulse
+R0119,2026-03-07,bank,HDFC Savings,transport,cab,Ola,UPI/827926354/OLA/ola@okaxis,Ola ride,expense,232,UPI,need,personal,120898,,,,,,,no,
+R0120,2026-03-08,journal,,reflection,,,,Counting days until the weekend,,,,,,,,,,5.3,2,2,no,mood
+R0121,2026-03-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-859861482,Broadband,expense,999,AutoDebit,need,personal,119899,,,,,,,no,recurring
+R0122,2026-03-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-462813998,Mobile recharge,expense,599,AutoDebit,need,personal,119300,,,,,,,no,recurring
+R0123,2026-03-09,bank,HDFC Savings,transport,cab,Uber,UPI/170891065/UBER/uber@okaxis,Uber ride,expense,229,UPI,need,personal,119071,,,,,,,no,
+R0124,2026-03-09,journal,,reflection,,,,"Argument with parents about leaving a stable job, still upset",,,,,,,,EVT-RESIGN,,5.0,2,2,yes,family
+R0125,2026-03-10,journal,,reflection,,,,"Some good work, some noise",,,,,,,,,,5.8,3,1,no,mood
+R0126,2026-03-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-432814793,Mutual fund SIP,investment,15000,AutoDebit,saving,personal,104071,,,,,,,no,recurring;saving
+R0127,2026-03-11,calendar,,meeting,,,,Standup,,,,,,,,,0.5,,,,no,meeting
+R0128,2026-03-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/481555610/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,99071,,,,,,,no,family
+R0129,2026-03-11,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/978877094/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1523,UPI,need,personal,97548,,,,,,,no,food
+R0130,2026-03-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/428633993/CSPDCL/cspdcl@okaxis,Electricity bill,expense,1853,UPI,need,personal,95695,,,,,,,no,recurring
+R0131,2026-03-13,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/616196209/SWIGGY/swiggy@okaxis,Swiggy lunch at desk,expense,365,UPI,want,personal,95330,,,,,,,no,food;late_night
+R0132,2026-03-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 775076 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,personal,,,,,,,,no,recurring
+R0133,2026-03-14,bank,HDFC Savings,transport,cab,Uber,UPI/439080271/UBER/uber@okaxis,Uber ride,expense,189,UPI,need,personal,95141,,,,,,,no,
+R0134,2026-03-15,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,0.5,,,,no,meeting
+R0135,2026-03-16,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/298398753/HP PETROL PUMP/hp@okaxis,Fuel,expense,620,UPI,need,personal,94521,,,,,,,no,
+R0136,2026-03-16,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/616704311/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,583,UPI,need,personal,93938,,,,,,,no,health
+R0137,2026-03-17,calendar,,meeting,,,,Investor call,,,,,,,,,0.5,,,,no,meeting
+R0138,2026-03-17,card,ICICI Credit Card,shopping,clothing,Myntra,POS 384189 MYNTRA,Myntra order,expense,3526,Card,want,personal,,,,,,,,no,impulse
+R0139,2026-03-18,journal,,reflection,,,,"Could not focus all week, everything feels urgent",,,,,,,,,,5.2,2,2,no,mood
+R0140,2026-03-19,calendar,,meeting,,,,Design review,,,,,,,,,1,,,,no,meeting
+R0141,2026-03-19,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 632724 SWIGGY,Swiggy dinner,expense,677,Card,want,personal,,,,,,,,no,food;late_night
+R0142,2026-03-20,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 107501 ZOMATO,Zomato lunch at desk,expense,705,Card,want,personal,,,,,,,,no,food;late_night
+R0143,2026-03-20,card,ICICI Credit Card,shopping,clothing,Myntra,POS 204284 MYNTRA,Myntra order,expense,2840,Card,want,personal,,,,,,,,no,impulse
+R0144,2026-03-21,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/375073151/RAPIDO/rapido@okaxis,Rapido ride,expense,282,UPI,need,personal,93656,,,,,,,no,
+R0145,2026-03-21,card,ICICI Credit Card,travel,train,IRCTC,POS 551705 IRCTC,Train tickets to Jaipur,expense,4200,Card,need,personal,,,EVT-WEDDING,,,,,no,travel
+R0146,2026-03-22,calendar,,meeting,,,,Client sync,,,,,,,,,1,,,,no,meeting
+R0147,2026-03-22,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 86272 ZOMATO,Zomato late-night order,expense,627,Card,want,personal,,,,,,,,no,food;late_night
+R0148,2026-03-22,card,ICICI Credit Card,shopping,clothing,Myntra,POS 17388 MYNTRA,Myntra order,expense,3502,Card,want,personal,,,,,,,,no,impulse
+R0149,2026-03-22,card,ICICI Credit Card,travel,stay,MakeMyTrip Stay,POS 107470 MAKEMYTRIP STAY,Hotel in Jaipur,expense,6800,Card,want,personal,,,EVT-WEDDING,,,,,no,travel
+R0150,2026-03-22,calendar,,personal,,,,"Out of office, Jaipur",,,,,,,,EVT-WEDDING,16,,,,no,travel
+R0151,2026-03-23,calendar,,meeting,,,,Standup,,,,,,,,,0.5,,,,no,meeting
+R0152,2026-03-23,card,ICICI Credit Card,gifts,gifts,Tanishq,POS 399866 TANISHQ,Wedding gift for cousin,expense,5100,Card,want,personal,,,EVT-WEDDING,,,,,no,gift
+R0153,2026-03-23,journal,,reflection,,,,"Barely slept, exhausted but cannot say why",,,,,,,,EVT-WEDDING,,3.5,2,1,no,mood
+R0154,2026-03-24,calendar,,meeting,,,,Investor call,,,,,,,,,2,,,,no,meeting
+R0155,2026-03-24,card,ICICI Credit Card,transport,cab,Uber,POS 555067 UBER,Cabs in Jaipur,expense,1450,Card,need,personal,,,EVT-WEDDING,,,,,no,travel
+R0156,2026-03-25,calendar,,meeting,,,,Client sync,,,,,,,,,0.5,,,,no,meeting
+R0157,2026-03-26,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/945827561/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,673,UPI,need,personal,92983,,,,,,,no,food
+R0158,2026-03-27,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/549712322/ZOMATO/zomato@okaxis,Zomato dinner,expense,596,UPI,want,personal,92387,,,,,,,no,food;late_night
+R0159,2026-03-28,calendar,,career,,,,Submitted resignation letter,,,,,,,,EVT-RESIGN,1,,4,4,no,career;turning_point
+R0160,2026-03-29,project_log,,work,,,,Architecture and planning,,,,,,,Day Job Platform,,11.8,,,,no,work
+R0161,2026-03-29,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 187586 ZOMATO,Zomato late-night order,expense,504,Card,want,personal,,,,,,,,no,food;late_night
+R0162,2026-03-30,project_log,,work,,,,Architecture and planning,,,,,,,Day Job Platform,,10.8,,,,no,work
+R0163,2026-03-30,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/504119287/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1354,UPI,need,personal,91033,,,,,,,no,food
+R0164,2026-03-30,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/721179859/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,598,UPI,want,personal,90435,,,,,,,no,food;late_night
+R0165,2026-03-31,bank,HDFC Savings,income_salary,salary,Acme Technologies,NEFT-ACME TECHNOLOGIES-109747845,Salary credit,income,110000,NEFT,neutral,personal,200435,,,,,,,no,salary
+R0166,2026-03-31,bank,HDFC Savings,income_other,savings_interest,HDFC Bank,NEFT-HDFC BANK-586214196,Savings account interest,income,1800,NEFT,neutral,personal,202235,,,,,,,no,interest
+R0167,2026-03-31,bank,HDFC Savings,groceries,groceries,DMart,UPI/150172861/DMART/dmart@okaxis,DMart groceries,expense,1469,UPI,need,personal,200766,,,,,,,no,food
+R0168,2026-03-31,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 949647 SWIGGY,Swiggy lunch at desk,expense,407,Card,want,personal,,,,,,,,no,food;late_night
+R0169,2026-03-31,retro,,retrospective,,,,"Q1 retro: salary was steady but I ignored sleep and food, and decided to quit",,,,,,,,,,,,,no,retro
+R0170,2026-04-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-294260819,Gym membership,expense,1500,AutoDebit,want,personal,199266,,,,,,,no,recurring;exercise
+R0171,2026-04-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/769706761/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,193266,,,,,,,no,recurring
+R0172,2026-04-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-311013536,Bike loan EMI,expense,6200,AutoDebit,need,personal,187066,,,,,,,no,recurring;debt
+R0173,2026-04-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 797349 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0174,2026-04-04,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.7,4,4,no,mood
+R0175,2026-04-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 465796 AWS,AWS monthly bill,expense,1800,Card,need,business,,,,,,,,no,recurring
+R0176,2026-04-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-364233679,Monthly rent,expense,22000,NEFT,need,personal,165066,,,,,,,no,recurring
+R0177,2026-04-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-979924081,"Credit card bill payment (Mar spend, full payment)",transfer,39802,NetBanking,neutral,personal,125264,,,,,,,no,card_bill
+R0178,2026-04-06,journal,,reflection,,,,"Neither great nor bad, got the basics done",,,,,,,,,,7.3,3,4,no,mood
+R0179,2026-04-06,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/596289229/RAPIDO/rapido@okaxis,Rapido ride,expense,234,UPI,need,personal,125030,,,,,,,no,
+R0180,2026-04-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 777158 GEMINI API,LLM API credits,expense,1500,Card,need,business,,,,,,,,no,recurring
+R0181,2026-04-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 288406 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0182,2026-04-07,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/480956300/HP PETROL PUMP/hp@okaxis,Fuel,expense,603,UPI,need,personal,124427,,,,,,,no,
+R0183,2026-04-08,project_log,,work,,,,Feature work and code review,,,,,,,Startup MVP,,7.4,,,,no,work
+R0184,2026-04-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-663394292,Broadband,expense,999,AutoDebit,need,personal,123428,,,,,,,no,recurring
+R0185,2026-04-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-369395330,Mobile recharge,expense,599,AutoDebit,need,personal,122829,,,,,,,no,recurring
+R0186,2026-04-09,card,ICICI Credit Card,travel,stay,Resort Booking,POS 797399 RESORT BOOKING,Family weekend resort,expense,7500,Card,want,personal,,,EVT-FAMILYTRIP,,,,,no,family;travel
+R0187,2026-04-09,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/596981149/HP PETROL PUMP/hp@okaxis,Fuel for family trip,expense,2200,UPI,need,personal,120629,,EVT-FAMILYTRIP,,,,,no,travel
+R0188,2026-04-09,calendar,,personal,,,,Weekend trip with family,,,,,,,,EVT-FAMILYTRIP,20,,5,5,no,family
+R0189,2026-04-10,calendar,,meeting,,,,Standup,,,,,,,,,1,,,,no,meeting
+R0190,2026-04-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-216020885,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,115629,,,,,,,no,recurring;saving
+R0191,2026-04-10,calendar,,career,,,,Last working day at the company,,,,,,,,EVT-RESIGN,1,,4,4,no,career
+R0192,2026-04-11,activity,,health,,,,Yoga class,,,,,,,,,1.4,,,,no,exercise
+R0193,2026-04-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/733253598/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,110629,,,,,,,no,family
+R0194,2026-04-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/903586288/CSPDCL/cspdcl@okaxis,Electricity bill,expense,2547,UPI,need,personal,108082,,,,,,,no,recurring
+R0195,2026-04-12,bank,HDFC Savings,groceries,groceries,DMart,UPI/938578566/DMART/dmart@okaxis,DMart groceries,expense,522,UPI,need,personal,107560,,,,,,,no,food
+R0196,2026-04-13,activity,,health,,,,Yoga class,,,,,,,,,1.1,,,,no,exercise
+R0197,2026-04-13,bank,HDFC Savings,transport,cab,Uber,UPI/956015628/UBER/uber@okaxis,Uber ride,expense,330,UPI,need,personal,107230,,,,,,,no,
+R0198,2026-04-13,calendar,,career,,,,First day working on the startup full time,,,,,,,Startup MVP,EVT-STARTUP,9,,5,5,no,startup;turning_point
+R0199,2026-04-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 382380 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0200,2026-04-15,bank,HDFC Savings,income_salary,full_and_final,Acme Technologies F&F,NEFT-ACME TECHNOLOGIES F&F-417681344,Full and final settlement,income,100000,NEFT,neutral,personal,207230,,EVT-RESIGN,,,,,no,settlement
+R0201,2026-04-15,journal,,reflection,,,,"Some good work, some noise",,,,,,,,,,7.5,3,3,no,mood
+R0202,2026-04-15,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/139332858/HP PETROL PUMP/hp@okaxis,Fuel,expense,920,UPI,need,personal,206310,,,,,,,no,
+R0203,2026-04-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 905175 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0204,2026-04-16,activity,,health,,,,Gym strength session,,,,,,,,,1.4,,,,no,exercise
+R0205,2026-04-16,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/197903639/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,616,UPI,want,personal,205694,,,,,,,no,food
+R0206,2026-04-17,activity,,health,,,,Evening walk,,,,,,,,,1.4,,,,no,exercise
+R0207,2026-04-17,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 857341 FLIPKART,Flipkart order,expense,3896,Card,want,personal,,,,,,,,no,
+R0208,2026-04-18,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/465867366/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1473,UPI,need,personal,204221,,,,,,,no,food
+R0209,2026-04-19,calendar,,meeting,,,,Investor call,,,,,,,,,1.5,,,,no,meeting
+R0210,2026-04-20,journal,,reflection,,,,"Started a Sunday evening weekly money review, tracking runway",,,,,,,,,,7.3,4,4,no,habit;money
+R0211,2026-04-21,activity,,health,,,,Gym strength session,,,,,,,,,1.3,,,,no,exercise
+R0212,2026-04-21,calendar,,meeting,,,,Sprint planning,,,,,,,,,0.5,,,,no,meeting
+R0213,2026-04-21,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/650700762/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,905,UPI,need,personal,203316,,,,,,,no,food
+R0214,2026-04-21,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/755871079/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,863,UPI,need,personal,202453,,,,,,,no,health
+R0215,2026-04-22,activity,,health,,,,Evening walk,,,,,,,,,1.2,,,,no,exercise
+R0216,2026-04-22,bank,HDFC Savings,dining_out,restaurant,Barbeque Nation,UPI/489366151/BARBEQUE NATION/barbeque@okaxis,Barbeque Nation outing,expense,1468,UPI,want,personal,200985,,,,,,,no,social
+R0217,2026-04-22,bank,HDFC Savings,business_legal,incorporation,Vakilsearch,NETBANKING-VAKILSEARCH-259123850,Company incorporation fees,expense,12000,NetBanking,need,business,188985,,EVT-STARTUP,,,,,no,startup
+R0218,2026-04-25,project_log,,work,,,,Bug fixing and release prep,,,,,,,Startup MVP,,7.1,,,,no,work
+R0219,2026-04-25,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 28764 SWIGGY,Swiggy dinner,expense,489,Card,want,personal,,,,,,,,no,food
+R0220,2026-04-26,calendar,,meeting,,,,Roadmap review,,,,,,,,,1,,,,no,meeting
+R0221,2026-04-26,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/396005248/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,865,UPI,need,personal,188120,,,,,,,no,food
+R0222,2026-04-26,bank,HDFC Savings,transport,cab,Uber,UPI/854418238/UBER/uber@okaxis,Uber ride,expense,350,UPI,need,personal,187770,,,,,,,no,
+R0223,2026-04-27,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.5,4,5,no,mood
+R0224,2026-04-28,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/685343955/RAPIDO/rapido@okaxis,Rapido ride,expense,318,UPI,need,personal,187452,,,,,,,no,
+R0225,2026-05-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-198863003,Gym membership,expense,1500,AutoDebit,want,personal,185952,,,,,,,no,recurring;exercise
+R0226,2026-05-01,bank,HDFC Savings,transport,cab,Uber,UPI/435491024/UBER/uber@okaxis,Uber ride,expense,384,UPI,need,personal,185568,,,,,,,no,
+R0227,2026-05-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/836550206/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,179568,,,,,,,no,recurring
+R0228,2026-05-02,calendar,,meeting,,,,Sprint planning,,,,,,,,,2,,,,no,meeting
+R0229,2026-05-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-440161395,Bike loan EMI,expense,6200,AutoDebit,need,personal,173368,,,,,,,no,recurring;debt
+R0230,2026-05-03,activity,,health,,,,Yoga class,,,,,,,,,1.4,,,,no,exercise
+R0231,2026-05-03,calendar,,meeting,,,,Client sync,,,,,,,,,1,,,,no,meeting
+R0232,2026-05-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 748685 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0233,2026-05-03,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/290565311/HP PETROL PUMP/hp@okaxis,Fuel,expense,685,UPI,need,personal,172683,,,,,,,no,
+R0234,2026-05-04,journal,,reflection,,,,"Clear head, great focus today",,,,,,,,,,6.9,5,4,no,mood
+R0235,2026-05-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 676640 AWS,AWS monthly bill,expense,2400,Card,need,business,,,,,,,,no,recurring
+R0236,2026-05-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-183962567,Monthly rent,expense,22000,NEFT,need,personal,150683,,,,,,,no,recurring
+R0237,2026-05-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-773027573,"Credit card bill payment (Apr spend, full payment)",transfer,18703,NetBanking,neutral,personal,131980,,,,,,,no,card_bill
+R0238,2026-05-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 845842 GEMINI API,LLM API credits,expense,2500,Card,need,business,,,,,,,,no,recurring
+R0239,2026-05-07,journal,,reflection,,,,Felt proud of what we shipped,,,,,,,,,,7.7,4,4,no,mood
+R0240,2026-05-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 312853 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0241,2026-05-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-839995576,Broadband,expense,999,AutoDebit,need,personal,130981,,,,,,,no,recurring
+R0242,2026-05-09,activity,,health,,,,Evening walk,,,,,,,,,1.1,,,,no,exercise
+R0243,2026-05-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-432112191,Mobile recharge,expense,599,AutoDebit,need,personal,130382,,,,,,,no,recurring
+R0244,2026-05-10,activity,,health,,,,Gym strength session,,,,,,,,,1.1,,,,no,exercise
+R0245,2026-05-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-619469608,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,125382,,,,,,,no,recurring;saving
+R0246,2026-05-10,bank,HDFC Savings,groceries,groceries,DMart,UPI/273440936/DMART/dmart@okaxis,DMart groceries,expense,1025,UPI,need,personal,124357,,,,,,,no,food
+R0247,2026-05-11,activity,,health,,,,Yoga class,,,,,,,,,1.1,,,,no,exercise
+R0248,2026-05-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/873232436/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,119357,,,,,,,no,family
+R0249,2026-05-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/152132495/CSPDCL/cspdcl@okaxis,Electricity bill,expense,3432,UPI,need,personal,115925,,,,,,,no,recurring
+R0250,2026-05-12,card,ICICI Credit Card,travel,flights,IndiGo,POS 928237 INDIGO,Flight to Bengaluru hackathon,expense,8400,Card,want,personal,,,EVT-HACK,,,,,no,travel;startup
+R0251,2026-05-12,card,ICICI Credit Card,travel,stay,MakeMyTrip Stay,POS 942178 MAKEMYTRIP STAY,Hotel for hackathon,expense,5200,Card,want,personal,,,EVT-HACK,,,,,no,travel;startup
+R0252,2026-05-13,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/672874271/RAPIDO/rapido@okaxis,Rapido ride,expense,182,UPI,need,personal,115743,,,,,,,no,
+R0253,2026-05-14,calendar,,meeting,,,,Investor call,,,,,,,,,1,,,,no,meeting
+R0254,2026-05-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 818945 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0255,2026-05-14,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 173427 FLIPKART,Flipkart order,expense,1267,Card,want,personal,,,,,,,,no,
+R0256,2026-05-14,project_log,,work,,,,"Hackathon win, demo got standing ovation",,,,,,,Startup MVP,EVT-HACK,10,6.5,5,5,no,milestone
+R0257,2026-05-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 838238 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0258,2026-05-15,journal,,reflection,,,,"Elated, and the prize money eases the runway pressure",,,,,,,,EVT-HACK,,7.0,5,5,no,mood
+R0259,2026-05-16,bank,HDFC Savings,income_other,prize,DevFest Hackathon,NEFT-DEVFEST HACKATHON-895168624,Hackathon prize money,income,25000,NEFT,neutral,personal,140743,,EVT-HACK,,,,,no,prize
+R0260,2026-05-16,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/737759935/HP PETROL PUMP/hp@okaxis,Fuel,expense,953,UPI,need,personal,139790,,,,,,,no,
+R0261,2026-05-16,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/469187764/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,851,UPI,need,personal,138939,,,,,,,no,health
+R0262,2026-05-17,bank,HDFC Savings,groceries,groceries,DMart,UPI/987228052/DMART/dmart@okaxis,DMart groceries,expense,836,UPI,need,personal,138103,,,,,,,no,food
+R0263,2026-05-17,bank,HDFC Savings,transport,cab,Uber,UPI/368659715/UBER/uber@okaxis,Uber ride,expense,395,UPI,need,personal,137708,,,,,,,no,
+R0264,2026-05-18,activity,,health,,,,Evening walk,,,,,,,,,1.1,,,,no,exercise
+R0265,2026-05-18,bank,HDFC Savings,groceries,groceries,DMart,UPI/589266673/DMART/dmart@okaxis,DMart groceries,expense,1553,UPI,need,personal,136155,,,,,,,no,food
+R0266,2026-05-20,bank,HDFC Savings,transport,cab,Ola,UPI/798969894/OLA/ola@okaxis,Ola ride,expense,398,UPI,need,personal,135757,,,,,,,no,
+R0267,2026-05-21,journal,,reflection,,,,Felt proud of what we shipped,,,,,,,,,,8.1,4,4,no,mood
+R0268,2026-05-21,bank,HDFC Savings,dining_out,restaurant,Barbeque Nation,UPI/552858437/BARBEQUE NATION/barbeque@okaxis,Barbeque Nation outing,expense,1627,UPI,want,personal,134130,,,,,,,no,social
+R0269,2026-05-24,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.8,4,4,no,mood
+R0270,2026-05-26,activity,,health,,,,Gym strength session,,,,,,,,,0.9,,,,no,exercise
+R0271,2026-05-26,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,2,,,,no,meeting
+R0272,2026-05-27,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/256367975/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,1280,UPI,need,personal,132850,,,,,,,no,food
+R0273,2026-05-28,calendar,,meeting,,,,Roadmap review,,,,,,,,,1.5,,,,no,meeting
+R0274,2026-05-28,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/159815183/ZOMATO/zomato@okaxis,Zomato late-night order,expense,452,UPI,want,personal,132398,,,,,,,no,food
+R0275,2026-05-29,bank,HDFC Savings,income_client,consulting_invoice,Kiran Retail Pvt Ltd,NEFT-KIRAN RETAIL PVT LTD-785395579,Invoice INV-001 received,income,30000,NEFT,neutral,business,162398,Client Work,,,,,,no,client
+R0276,2026-05-29,project_log,,work,,,,Feature work and code review,,,,,,,Startup MVP,,8.6,,,,no,work
+R0277,2026-05-31,project_log,,work,,,,Architecture and planning,,,,,,,Client Work,,7.9,,,,no,work
+R0278,2026-05-31,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 134142 SWIGGY,Swiggy dinner,expense,628,Card,want,personal,,,,,,,,no,food
+R0279,2026-06-01,activity,,health,,,,Evening walk,,,,,,,,,0.8,,,,no,exercise
+R0280,2026-06-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-960780630,Gym membership,expense,1500,AutoDebit,want,personal,160898,,,,,,,no,recurring;exercise
+R0281,2026-06-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/629960524/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,154898,,,,,,,no,recurring
+R0282,2026-06-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-458828726,Bike loan EMI,expense,6200,AutoDebit,need,personal,148698,,,,,,,no,recurring;debt
+R0283,2026-06-02,project_log,,work,,,,"Quiet week, good deep work on core engine",,,,,,,Startup MVP,,6,7.5,4,4,no,deep_work
+R0284,2026-06-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 328866 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0285,2026-06-04,activity,,health,,,,Gym strength session,,,,,,,,,0.8,,,,no,exercise
+R0286,2026-06-04,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,0.5,,,,no,meeting
+R0287,2026-06-04,bank,HDFC Savings,transport,cab,Uber,UPI/240200424/UBER/uber@okaxis,Uber ride,expense,342,UPI,need,personal,148356,,,,,,,no,
+R0288,2026-06-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 618692 AWS,AWS monthly bill,expense,2600,Card,need,business,,,,,,,,no,recurring
+R0289,2026-06-05,journal,,reflection,,,,"Energy was high, finished early and went for a walk",,,,,,,,,,7.3,4,4,no,mood
+R0290,2026-06-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-705641507,Monthly rent,expense,22000,NEFT,need,personal,126356,,,,,,,no,recurring
+R0291,2026-06-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-242568206,"Credit card bill payment (May spend, full payment)",transfer,23913,NetBanking,neutral,personal,102443,,,,,,,no,card_bill
+R0292,2026-06-06,bank,HDFC Savings,groceries,groceries,DMart,UPI/776886082/DMART/dmart@okaxis,DMart groceries,expense,942,UPI,need,personal,101501,,,,,,,no,food
+R0293,2026-06-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 118808 GEMINI API,LLM API credits,expense,2200,Card,need,business,,,,,,,,no,recurring
+R0294,2026-06-07,activity,,health,,,,Gym strength session,,,,,,,,,0.9,,,,no,exercise
+R0295,2026-06-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 338439 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0296,2026-06-07,bank,HDFC Savings,transport,cab,Uber,UPI/214493744/UBER/uber@okaxis,Uber ride,expense,165,UPI,need,personal,101336,,,,,,,no,
+R0297,2026-06-08,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.5,4,4,no,mood
+R0298,2026-06-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-281270021,Broadband,expense,999,AutoDebit,need,personal,100337,,,,,,,no,recurring
+R0299,2026-06-09,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,6.6,4,3,no,mood
+R0300,2026-06-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-566600080,Mobile recharge,expense,599,AutoDebit,need,personal,99738,,,,,,,no,recurring
+R0301,2026-06-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-500503158,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,94738,,,,,,,no,recurring;saving
+R0302,2026-06-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/260250971/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,89738,,,,,,,no,family
+R0303,2026-06-11,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 104468 AMAZON,Amazon order,expense,1692,Card,want,personal,,,,,,,,no,
+R0304,2026-06-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/551665013/CSPDCL/cspdcl@okaxis,Electricity bill,expense,3325,UPI,need,personal,86413,,,,,,,no,recurring
+R0305,2026-06-14,activity,,health,,,,Yoga class,,,,,,,,,1.0,,,,no,exercise
+R0306,2026-06-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 552975 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0307,2026-06-14,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/251614934/HP PETROL PUMP/hp@okaxis,Fuel,expense,960,UPI,need,personal,85453,,,,,,,no,
+R0308,2026-06-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 571379 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0309,2026-06-16,journal,,reflection,,,,"Neither great nor bad, got the basics done",,,,,,,,,,6.1,3,4,no,mood
+R0310,2026-06-16,calendar,,meeting,,,,Roadmap review,,,,,,,,,2,,,,no,meeting
+R0311,2026-06-17,project_log,,work,,,,Architecture and planning,,,,,,,Client Work,,7.8,,,,no,work
+R0312,2026-06-17,bank,HDFC Savings,groceries,groceries,DMart,UPI/766151555/DMART/dmart@okaxis,DMart groceries,expense,1593,UPI,need,personal,83860,,,,,,,no,food
+R0313,2026-06-17,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/281773655/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,505,UPI,need,personal,83355,,,,,,,no,health
+R0314,2026-06-18,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 701916 ZOMATO,Zomato late-night order,expense,658,Card,want,personal,,,,,,,,no,food
+R0315,2026-06-20,activity,,health,,,,Yoga class,,,,,,,,,1.0,,,,no,exercise
+R0316,2026-06-20,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,1,,,,no,meeting
+R0317,2026-06-20,bank,HDFC Savings,groceries,groceries,DMart,UPI/586984851/DMART/dmart@okaxis,DMart groceries,expense,947,UPI,need,personal,82408,,,,,,,no,food
+R0318,2026-06-20,calendar,,work,,,,Raised invoice to client on 30 day terms,,,,,,,Client Work,EVT-LATEPAY,1,,,,no,invoice;late_payment
+R0319,2026-06-23,project_log,,work,,,,Feature work and code review,,,,,,,Client Work,,6.9,,,,no,work
+R0320,2026-06-24,calendar,,meeting,,,,Design review,,,,,,,,,1,,,,no,meeting
+R0321,2026-06-25,bank,HDFC Savings,transport,cab,Uber,UPI/624156733/UBER/uber@okaxis,Uber ride,expense,242,UPI,need,personal,82166,,,,,,,no,
+R0322,2026-06-25,bank,HDFC Savings,dining_out,restaurant,Barbeque Nation,UPI/839635288/BARBEQUE NATION/barbeque@okaxis,Barbeque Nation outing,expense,836,UPI,want,personal,81330,,,,,,,no,social
+R0323,2026-06-25,calendar,,learning,,,,Finished LLM evaluation course module,,,,,,,,,2,,4,4,no,learning
+R0324,2026-06-27,bank,HDFC Savings,groceries,groceries,DMart,UPI/883300053/DMART/dmart@okaxis,DMart groceries,expense,918,UPI,need,personal,80412,,,,,,,no,food
+R0325,2026-06-27,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/441130199/HP PETROL PUMP/hp@okaxis,Fuel,expense,878,UPI,need,personal,79534,,,,,,,no,
+R0326,2026-06-28,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 367915 SWIGGY,Swiggy lunch at desk,expense,671,Card,want,personal,,,,,,,,no,food
+R0327,2026-06-28,bank,HDFC Savings,business_legal,accounting,CA Mehta & Associates,NETBANKING-CA MEHTA & ASSOCIATES-394243408,Quarterly CA fee,expense,4000,NetBanking,need,business,75534,,,,,,,no,compliance
+R0328,2026-06-29,bank,HDFC Savings,transport,cab,Ola,UPI/412483153/OLA/ola@okaxis,Ola ride,expense,318,UPI,need,personal,75216,,,,,,,no,
+R0329,2026-06-30,bank,HDFC Savings,income_other,savings_interest,HDFC Bank,NEFT-HDFC BANK-604745445,Savings account interest,income,1800,NEFT,neutral,personal,77016,,,,,,,no,interest
+R0330,2026-06-30,retro,,retrospective,,,,"Q2 retro: hackathon momentum was great, income is lumpy and no learning time scheduled",,,,,,,,,,,,,no,retro
+R0331,2026-07-01,calendar,,meeting,,,,Standup,,,,,,,,,2,,,,no,meeting
+R0332,2026-07-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-533565582,Gym membership,expense,1500,AutoDebit,want,personal,75516,,,,,,,no,recurring;exercise
+R0333,2026-07-01,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 310014 FLIPKART,Flipkart order,expense,1002,Card,want,personal,,,,,,,,no,impulse
+R0334,2026-07-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/220860756/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,69516,,,,,,,no,recurring
+R0335,2026-07-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-504801468,Bike loan EMI,expense,6200,AutoDebit,need,personal,63316,,,,,,,no,recurring;debt
+R0336,2026-07-03,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,2,,,,no,meeting
+R0337,2026-07-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 674834 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0338,2026-07-04,journal,,reflection,,,,"Skipped lunch again, headache by evening",,,,,,,,,,5.2,2,2,no,mood
+R0339,2026-07-04,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,1.5,,,,no,meeting
+R0340,2026-07-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 964207 AWS,AWS monthly bill,expense,3100,Card,need,business,,,,,,,,no,recurring
+R0341,2026-07-05,project_log,,work,,,,Feature work and code review,,,,,,,Client Work,,12.9,,,,no,work
+R0342,2026-07-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-292625238,Monthly rent,expense,22000,NEFT,need,personal,41316,,,,,,,no,recurring
+R0343,2026-07-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-773198505,"Credit card bill payment (Jun spend, full payment)",transfer,11339,NetBanking,neutral,personal,29977,,,,,,,no,card_bill
+R0344,2026-07-06,bank,HDFC Savings,transport,cab,Uber,UPI/636143398/UBER/uber@okaxis,Uber ride,expense,181,UPI,need,personal,29796,,,,,,,no,
+R0345,2026-07-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 438800 GEMINI API,LLM API credits,expense,3000,Card,need,business,,,,,,,,no,recurring
+R0346,2026-07-07,journal,,reflection,,,,"Neither great nor bad, got the basics done",,,,,,,,,,5.3,3,2,no,mood
+R0347,2026-07-07,calendar,,meeting,,,,Sprint planning,,,,,,,,,1,,,,no,meeting
+R0348,2026-07-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 402702 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0349,2026-07-07,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/195710571/SWIGGY/swiggy@okaxis,Swiggy dinner,expense,386,UPI,want,personal,29410,,,,,,,no,food;late_night
+R0350,2026-07-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-628132825,Broadband,expense,999,AutoDebit,need,personal,28411,,,,,,,no,recurring
+R0351,2026-07-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-392390780,Mobile recharge,expense,599,AutoDebit,need,personal,27812,,,,,,,no,recurring
+R0352,2026-07-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-653169098,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,22812,,,,,,,no,recurring;saving
+R0353,2026-07-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/939686475/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,17812,,,,,,,no,family
+R0354,2026-07-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/688518458/CSPDCL/cspdcl@okaxis,Electricity bill,expense,2820,UPI,need,personal,14992,,,,,,,no,recurring
+R0355,2026-07-12,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/639903691/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,871,UPI,need,personal,14121,,,,,,,no,food
+R0356,2026-07-12,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/487971094/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,447,UPI,want,personal,13674,,,,,,,no,food;late_night
+R0357,2026-07-12,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 762548 FLIPKART,Flipkart order,expense,2023,Card,want,personal,,,,,,,,no,impulse
+R0358,2026-07-12,journal,,reflection,,,,Worried I cannot pay rent if the client delays again,,,,,,,,EVT-LATEPAY,,5.0,2,2,yes,money
+R0359,2026-07-13,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 985315 ZOMATO,Zomato dinner,expense,557,Card,want,personal,,,,,,,,no,food;late_night
+R0360,2026-07-13,bank,HDFC Savings,transport,cab,Ola,UPI/953787725/OLA/ola@okaxis,Ola ride,expense,383,UPI,need,personal,13291,,,,,,,no,
+R0360,2026-07-13,bank,HDFC Savings,transport,cab,Ola,UPI/953787725/OLA/ola@okaxis,Ola ride,expense,383,UPI,need,personal,13291,,,,,,,no,
+R0361,2026-07-13,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/932040488/HP PETROL PUMP/hp@okaxis,Fuel,expense,611,UPI,need,personal,12680,,,,,,,no,
+R0362,2026-07-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 928684 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0363,2026-07-14,bank,HDFC Savings,groceries,groceries,DMart,UPI/845817581/DMART/dmart@okaxis,DMart groceries,expense,1264,UPI,need,personal,11416,,,,,,,no,food
+R0364,2026-07-14,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 806472 SWIGGY,Swiggy lunch at desk,expense,357,Card,want,personal,,,,,,,,no,food;late_night
+R0365,2026-07-15,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/812984378/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,930,UPI,need,personal,10486,,,,,,,no,food
+R0366,2026-07-15,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 849243 ZOMATO,Zomato lunch at desk,expense,672,Card,want,personal,,,,,,,,no,food;late_night
+R0367,2026-07-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 655884 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0368,2026-07-16,calendar,,meeting,,,,Sprint planning,,,,,,,,,0.5,,,,no,meeting
+R0369,2026-07-16,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/428241892/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,410,UPI,need,personal,10076,,,,,,,no,health
+R0370,2026-07-17,activity,,health,,,,Yoga class,,,,,,,,,1.3,,,,no,exercise
+R0371,2026-07-17,calendar,,meeting,,,,Sprint planning,,,,,,,,,1,,,,no,meeting
+R0372,2026-07-17,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/490231882/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,583,UPI,need,personal,9493,,,,,,,no,food
+R0373,2026-07-19,journal,,reflection,,,,"Slept badly, everything feels heavy",,,,,,,,,,6.0,2,2,no,mood
+R0374,2026-07-19,bank,HDFC Savings,transport,cab,Ola,UPI/700559186/OLA/ola@okaxis,Ola ride,expense,448,UPI,need,personal,9045,,,,,,,no,
+R0375,2026-07-20,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 418445 ZOMATO,Zomato late-night order,expense,401,Card,want,personal,,,,,,,,no,food;late_night
+R0376,2026-07-21,card,ICICI Credit Card,shopping,clothing,Myntra,POS 589761 MYNTRA,Myntra order,expense,1683,Card,want,personal,,,,,,,,no,impulse
+R0377,2026-07-21,project_log,,work,,,,Missed two client deadlines,,,,,,,Client Work,,12,5.0,2,2,no,deadline
+R0378,2026-07-22,bank,HDFC Savings,debt,family_loan,Family (UPI),UPI/401562595/FAMILY (UPI)/family@okaxis,Borrowed from family to cover rent and card bill until the client pays,loan_in,40000,UPI,neutral,personal,49045,,EVT-LATEPAY,,,,,yes,debt
+R0379,2026-07-22,journal,,reflection,,,,"Running on fumes, no energy for anything else",,,,,,,,,,5.5,2,2,no,mood
+R0380,2026-07-22,calendar,,meeting,,,,Roadmap review,,,,,,,,,1,,,,no,meeting
+R0381,2026-07-22,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/996824052/RAPIDO/rapido@okaxis,Rapido ride,expense,159,UPI,need,personal,48886,,,,,,,no,
+R0382,2026-07-24,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 500536 ZOMATO,Zomato late-night order,expense,409,Card,want,personal,,,,,,,,no,food;late_night
+R0383,2026-07-25,bank,HDFC Savings,income_other,tax_refund,Income Tax Dept,NEFT-INCOME TAX DEPT-384389589,ITR refund,income,14200,NEFT,neutral,personal,63086,,,,,,,no,tax
+R0384,2026-07-25,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/926510054/HP PETROL PUMP/hp@okaxis,Fuel,expense,894,UPI,need,personal,62192,,,,,,,no,
+R0385,2026-07-26,calendar,,meeting,,,,Client sync,,,,,,,,,0.5,,,,no,meeting
+R0386,2026-07-27,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,0.5,,,,no,meeting
+R0387,2026-07-28,bank,HDFC Savings,income_client,consulting_invoice,Kiran Retail Pvt Ltd,NEFT-KIRAN RETAIL PVT LTD-841829922,"Invoices INV-002 and INV-003 received (late, after escalation)",income,100000,NEFT,neutral,business,162192,Client Work,EVT-LATEPAY,,,,,no,client;late_payment
+R0388,2026-07-29,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 783358 SWIGGY,Swiggy dinner,expense,518,Card,want,personal,,,,,,,,no,food;late_night
+R0389,2026-07-29,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 521229 AMAZON,Amazon order,expense,1917,Card,want,personal,,,,,,,,no,impulse
+R0390,2026-07-29,project_log,,work,,,,"Client escalated to leadership, long calls all day",,,,,,,Client Work,EVT-LATEPAY,11,5.0,2,2,no,deadline
+R0391,2026-07-31,project_log,,work,,,,Bug fixing and release prep,,,,,,,Startup MVP,,10.7,,,,no,work
+R0392,2026-08-01,activity,,health,,,,Morning run 6 km,,,,,,,,,1.5,,,,no,exercise
+R0393,2026-08-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-465151023,Gym membership,expense,1500,AutoDebit,want,personal,160692,,,,,,,no,recurring;exercise
+R0394,2026-08-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/797601637/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,154692,,,,,,,no,recurring
+R0395,2026-08-02,calendar,,meeting,,,,Investor call,,,,,,,,,1.5,,,,no,meeting
+R0396,2026-08-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-291823320,Bike loan EMI,expense,6200,AutoDebit,need,personal,148492,,,,,,,no,recurring;debt
+R0397,2026-08-02,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/723479811/ZOMATO/zomato@okaxis,Zomato late-night order,expense,375,UPI,want,personal,148117,,,,,,,no,food
+R0398,2026-08-02,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/112434639/RAPIDO/rapido@okaxis,Rapido ride,expense,178,UPI,need,personal,147939,,,,,,,no,
+R0399,2026-08-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 279872 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0400,2026-08-04,activity,,health,,,,Morning run 5 km,,,,,,,,,1.2,,,,no,exercise
+R0401,2026-08-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 326998 AWS,AWS monthly bill,expense,3400,Card,need,business,,,,,,,,no,recurring
+R0402,2026-08-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-930772324,Monthly rent,expense,22000,NEFT,need,personal,125939,,,,,,,no,recurring
+R0403,2026-08-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-369178798,"Credit card bill payment (Jul spend, PARTIAL payment, carried balance)",transfer,5747,NetBanking,neutral,personal,120192,,EVT-CARDBILL,,,,,no,card_bill;partial
+R0404,2026-08-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 937754 GEMINI API,LLM API credits,expense,3500,Card,need,business,,,,,,,,no,recurring
+R0405,2026-08-06,card,ICICI Credit Card,fees_interest,card_interest,ICICI Bank,POS 171098 ICICI BANK,Credit card finance charges on carried balance,expense,1380,Card,need,personal,,,EVT-CARDBILL,,,,,no,interest;stress
+R0406,2026-08-06,journal,,reflection,,,,"Paid only part of the card bill last month and interest hit me, annoyed with myself",,,,,,,,EVT-CARDBILL,,6.0,2,3,no,money;stress
+R0407,2026-08-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 867146 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0408,2026-08-08,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.4,4,4,no,mood
+R0409,2026-08-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-597076952,Broadband,expense,999,AutoDebit,need,personal,119193,,,,,,,no,recurring
+R0410,2026-08-08,bank,HDFC Savings,transport,cab,Uber,UPI/410125109/UBER/uber@okaxis,Uber ride,expense,245,UPI,need,personal,118948,,,,,,,no,
+R0411,2026-08-09,journal,,reflection,,,,"Clear head, great focus today",,,,,,,,,,6.7,4,3,no,mood
+R0412,2026-08-09,activity,,health,,,,Morning run 5 km,,,,,,,,,1.2,,,,no,exercise
+R0413,2026-08-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-976903117,Mobile recharge,expense,599,AutoDebit,need,personal,118349,,,,,,,no,recurring
+R0414,2026-08-10,project_log,,work,,,,Architecture and planning,,,,,,,Client Work,,5.0,,,,no,work
+R0415,2026-08-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-637245779,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,113349,,,,,,,no,recurring;saving
+R0416,2026-08-10,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/795180122/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,1298,UPI,need,personal,112051,,,,,,,no,food
+R0417,2026-08-11,activity,,health,,,,Morning run 5 km,,,,,,,,,1.0,,,,no,exercise
+R0418,2026-08-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/823313443/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,107051,,,,,,,no,family
+R0419,2026-08-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/956444342/CSPDCL/cspdcl@okaxis,Electricity bill,expense,2492,UPI,need,personal,104559,,,,,,,no,recurring
+R0420,2026-08-13,activity,,health,,,,"First morning run, 3 km",,,,,,,,,1,7.2,4,4,no,exercise;turning_point
+R0421,2026-08-14,calendar,,meeting,,,,Client sync,,,,,,,,,2,,,,no,meeting
+R0422,2026-08-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 864803 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0423,2026-08-14,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/473538149/HP PETROL PUMP/hp@okaxis,Fuel,expense,660,UPI,need,personal,103899,,,,,,,no,
+R0424,2026-08-15,journal,,reflection,,,,Felt proud of what we shipped,,,,,,,,,,7.0,4,4,no,mood
+R0425,2026-08-15,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/394071736/HP PETROL PUMP/hp@okaxis,Fuel,expense,704,UPI,need,personal,103195,,,,,,,no,
+R0426,2026-08-15,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/791557462/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,665,UPI,need,personal,102530,,,,,,,no,health
+R0427,2026-08-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 65666 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0428,2026-08-16,bank,HDFC Savings,dining_out,cafe,Cafe Coffee Day,UPI/892236081/CAFE COFFEE DAY/cafe@okaxis,Cafe Coffee Day outing,expense,1544,UPI,want,personal,100986,,,,,,,no,social
+R0429,2026-08-17,project_log,,work,,,,Architecture and planning,,,,,,,Client Work,,8.9,,,,no,work
+R0430,2026-08-17,bank,HDFC Savings,transport,cab,Uber,UPI/989260813/UBER/uber@okaxis,Uber ride,expense,439,UPI,need,personal,100547,,,,,,,no,
+R0431,2026-08-18,calendar,,meeting,,,,Investor call,,,,,,,,,2,,,,no,meeting
+R0432,2026-08-20,calendar,,meeting,,,,Client sync,,,,,,,,,1,,,,no,meeting
+R0433,2026-08-20,journal,,reflection,,,,"Clear headed for the first time in months, morning runs help",,,,,,,,,,7.3,4,4,no,mood
+R0434,2026-08-22,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/538590274/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,528,UPI,need,personal,100019,,,,,,,no,food
+R0435,2026-08-23,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/475858119/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,587,UPI,need,personal,99432,,,,,,,no,food
+R0436,2026-08-24,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.0,5,5,no,mood
+R0437,2026-08-24,bank,HDFC Savings,groceries,groceries,DMart,UPI/285191489/DMART/dmart@okaxis,DMart groceries,expense,820,UPI,need,personal,98612,,,,,,,no,food
+R0438,2026-08-24,card,ICICI Credit Card,shopping,clothing,Myntra,POS 96183 MYNTRA,Myntra order,expense,1826,Card,want,personal,,,,,,,,no,
+R0439,2026-08-25,bank,HDFC Savings,transport,cab,Uber,UPI/582951960/UBER/uber@okaxis,Uber ride,expense,359,UPI,need,personal,98253,,,,,,,no,
+R0440,2026-08-26,bank,HDFC Savings,income_client,consulting_invoice,Sunrise Logistics,NEFT-SUNRISE LOGISTICS-491136963,Invoice INV-004 received,income,65000,NEFT,neutral,business,163253,Client Work,,,,,,no,client
+R0441,2026-08-28,activity,,health,,,,Morning run 5 km,,,,,,,,,1.0,,,,no,exercise
+R0442,2026-08-29,activity,,health,,,,Morning run 5 km,,,,,,,,,1.4,,,,no,exercise
+R0443,2026-08-29,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 994041 ZOMATO,Zomato dinner,expense,569,Card,want,personal,,,,,,,,no,food
+R0444,2026-09-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-656347983,Gym membership,expense,1500,AutoDebit,want,personal,161753,,,,,,,no,recurring;exercise
+R0445,2026-09-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/252319088/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,155753,,,,,,,no,recurring
+R0446,2026-09-02,calendar,,meeting,,,,Design review,,,,,,,,,0.5,,,,no,meeting
+R0447,2026-09-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-668374581,Bike loan EMI,expense,6200,AutoDebit,need,personal,149553,,,,,,,no,recurring;debt
+R0448,2026-09-03,project_log,,work,,,,Architecture and planning,,,,,,,Startup MVP,,10.0,,,,no,work
+R0449,2026-09-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 426492 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0450,2026-09-03,bank,HDFC Savings,transport,cab,Ola,UPI/313302247/OLA/ola@okaxis,Ola ride,expense,357,UPI,need,personal,149196,,,,,,,no,
+R0451,2026-09-03,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/998314185/HP PETROL PUMP/hp@okaxis,Fuel,expense,709,UPI,need,personal,148487,,,,,,,no,
+R0452,2026-09-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 725584 AWS,AWS monthly bill,expense,9800,Card,need,business,,,,,,,,no,recurring
+R0453,2026-09-05,journal,,reflection,,,,"Too tired to think, rewrote the same paragraph three times",,,,,,,,,,6.5,2,4,no,mood
+R0454,2026-09-05,activity,,health,,,,Morning run 5 km,,,,,,,,,0.9,,,,no,exercise
+R0455,2026-09-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-612431400,Monthly rent,expense,22000,NEFT,need,personal,126487,,,,,,,no,recurring
+R0456,2026-09-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-403716675,"Credit card bill payment (Aug spend, full payment)",transfer,27603,NetBanking,neutral,personal,98884,,,,,,,no,card_bill
+R0457,2026-09-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 412570 GEMINI API,LLM API credits,expense,6200,Card,need,business,,,,,,,,no,recurring
+R0458,2026-09-07,calendar,,meeting,,,,Standup,,,,,,,,,1,,,,no,meeting
+R0459,2026-09-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 650291 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0460,2026-09-07,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/872757470/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,936,UPI,need,personal,97948,,,,,,,no,food
+R0461,2026-09-08,calendar,,meeting,,,,Client sync,,,,,,,,,1.5,,,,no,meeting
+R0462,2026-09-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-820328613,Broadband,expense,999,AutoDebit,need,personal,96949,,,,,,,no,recurring
+R0463,2026-09-09,project_log,,work,,,,Architecture and planning,,,,,,,Startup MVP,,8.9,,,,no,work
+R0464,2026-09-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-884211020,Mobile recharge,expense,599,AutoDebit,need,personal,96350,,,,,,,no,recurring
+R0465,2026-09-10,activity,,health,,,,Morning run 5 km,,,,,,,,,1.1,,,,no,exercise
+R0466,2026-09-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-547356674,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,91350,,,,,,,no,recurring;saving
+R0467,2026-09-10,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/284497569/HP PETROL PUMP/hp@okaxis,Fuel,expense,938,UPI,need,personal,90412,,,,,,,no,
+R0468,2026-09-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/762262967/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,85412,,,,,,,no,family
+R0469,2026-09-11,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/937917652/RAPIDO/rapido@okaxis,Rapido ride,expense,410,UPI,need,personal,85002,,,,,,,no,
+R0470,2026-09-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/723677888/CSPDCL/cspdcl@okaxis,Electricity bill,expense,2280,UPI,need,personal,82722,,,,,,,no,recurring
+R0471,2026-09-12,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/654539529/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,773,UPI,need,personal,81949,,,,,,,no,food
+R0472,2026-09-14,journal,,reflection,,,,"Energy was high, finished early and went for a walk",,,,,,,,,,6.6,4,4,no,mood
+R0473,2026-09-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 635554 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0474,2026-09-14,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/551822002/SWIGGY/swiggy@okaxis,Swiggy lunch at desk,expense,516,UPI,want,personal,81433,,,,,,,no,food
+R0475,2026-09-14,card,ICICI Credit Card,shopping,clothing,Myntra,POS 985240 MYNTRA,Myntra order,expense,3177,Card,want,personal,,,,,,,,no,
+R0476,2026-09-15,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,5.8,4,4,no,mood
+R0477,2026-09-15,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 732605 ZOMATO,Zomato dinner,expense,538,Card,want,personal,,,,,,,,no,food
+R0478,2026-09-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 2372 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0479,2026-09-16,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/931832880/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,745,UPI,need,personal,80688,,,,,,,no,food
+R0480,2026-09-16,card,ICICI Credit Card,business_marketing,paid_ads,Meta Ads,POS 830377 META ADS,Launch ad campaign,expense,6000,Card,want,business,,,EVT-LAUNCH,,,,,no,launch
+R0481,2026-09-17,activity,,health,,,,Morning run 6 km,,,,,,,,,1.3,,,,no,exercise
+R0482,2026-09-17,calendar,,meeting,,,,Standup,,,,,,,,,2,,,,no,meeting
+R0483,2026-09-17,project_log,,work,,,,"Launch week, onboarding bugs fixed live",,,,,,,Startup MVP,EVT-LAUNCH,11,6.0,3,3,no,launch
+R0484,2026-09-18,bank,HDFC Savings,transport,cab,Ola,UPI/390668426/OLA/ola@okaxis,Ola ride,expense,124,UPI,need,personal,80564,,,,,,,no,
+R0485,2026-09-19,bank,HDFC Savings,business_team,team_event,Team Dinner,UPI/873539147/TEAM DINNER/team@okaxis,Launch team dinner,expense,3800,UPI,want,business,76764,,EVT-LAUNCH,,,,,no,launch
+R0486,2026-09-19,project_log,,work,,,,"Launch day, 14 hour day",,,,,,,Startup MVP,EVT-LAUNCH,14,5.0,3,3,no,launch
+R0487,2026-09-21,calendar,,meeting,,,,Standup,,,,,,,,,0.5,,,,no,meeting
+R0488,2026-09-21,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/129658915/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,1203,UPI,need,personal,75561,,,,,,,no,food
+R0489,2026-09-21,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 22675 AMAZON,Amazon order,expense,2691,Card,want,personal,,,,,,,,no,
+R0490,2026-09-22,journal,,reflection,,,,"Energy was high, finished early and went for a walk",,,,,,,,,,7.5,4,4,no,mood
+R0491,2026-09-22,calendar,,meeting,,,,Sprint planning,,,,,,,,,2,,,,no,meeting
+R0492,2026-09-22,bank,HDFC Savings,dining_out,restaurant,Barbeque Nation,UPI/271823457/BARBEQUE NATION/barbeque@okaxis,Barbeque Nation outing,expense,1471,UPI,want,personal,74090,,,,,,,no,social
+R0493,2026-09-24,activity,,health,,,,Morning run 6 km,,,,,,,,,1.0,,,,no,exercise
+R0494,2026-09-24,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/729693983/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,444,UPI,want,personal,73646,,,,,,,no,food
+R0495,2026-09-24,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/573593601/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,383,UPI,need,personal,73263,,,,,,,no,health
+R0496,2026-09-25,bank,HDFC Savings,income_other,grant,State Startup Cell,NEFT-STATE STARTUP CELL-770092013,Startup seed grant credited,income,150000,NEFT,neutral,business,223263,,EVT-GRANT,,,,,no,grant
+R0497,2026-09-25,activity,,health,,,,Morning run 5 km,,,,,,,,,1.2,,,,no,exercise
+R0498,2026-09-25,journal,,reflection,,,,"Grant credited, first time in months I feel runway is comfortable",,,,,,,,EVT-GRANT,,6.8,4,4,no,money
+R0499,2026-09-27,activity,,health,,,,Morning run 5 km,,,,,,,,,0.9,,,,no,exercise
+R0500,2026-09-28,bank,HDFC Savings,income_business,product_revenue,Razorpay,NEFT-RAZORPAY-798057885,Product subscription settlement,income,6000,NEFT,neutral,business,229263,,,,,,,no,revenue
+R0501,2026-09-29,bank,HDFC Savings,transport,cab,Uber,UPI/294071050/UBER/uber@okaxis,Uber ride,expense,341,UPI,need,personal,228922,,,,,,,no,
+R0502,2026-09-29,bank,HDFC Savings,business_legal,accounting,CA Mehta & Associates,NETBANKING-CA MEHTA & ASSOCIATES-335190438,Quarterly CA fee,expense,4000,NetBanking,need,business,224922,,,,,,,no,compliance
+R0503,2026-09-30,bank,HDFC Savings,income_other,savings_interest,HDFC Bank,NEFT-HDFC BANK-914966989,Savings account interest,income,1800,NEFT,neutral,personal,226722,,,,,,,no,interest
+R0504,2026-09-30,retro,,retrospective,,,,"Q3 retro: launch went well, but I carried too much and cash flow depended on one client",,,,,,,,,,,,,no,retro
+R0505,2026-10-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-836540970,Gym membership,expense,1500,AutoDebit,want,personal,225222,,,,,,,no,recurring;exercise
+R0506,2026-10-01,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 845986 SWIGGY,Swiggy dinner,expense,363,Card,want,personal,,,,,,,,no,food;late_night
+R0507,2026-10-01,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 386306 AMAZON,Amazon order,expense,3835,Card,want,personal,,,,,,,,no,impulse
+R0508,2026-10-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/871443062/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,219222,,,,,,,no,recurring
+R0509,2026-10-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-144948663,Bike loan EMI,expense,6200,AutoDebit,need,personal,213022,,,,,,,no,recurring;debt
+R0510,2026-10-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 361077 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0511,2026-10-03,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/342926137/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1556,UPI,need,personal,211466,,,,,,,no,food
+R0512,2026-10-03,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/277967861/ZOMATO/zomato@okaxis,Zomato dinner,expense,602,UPI,want,personal,210864,,,,,,,no,food;late_night
+R0513,2026-10-03,journal,,reflection,,,,"Counted my runway, under two months at this burn, felt sick about it",,,,,,,,,,5.0,2,2,yes,money
+R0514,2026-10-04,calendar,,meeting,,,,Investor call,,,,,,,,,2,,,,no,meeting
+R0515,2026-10-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 135614 AWS,AWS monthly bill,expense,7200,Card,need,business,,,,,,,,no,recurring
+R0516,2026-10-05,journal,,reflection,,,,"Skipped lunch again, headache by evening",,,,,,,,,,5.8,2,2,no,mood
+R0517,2026-10-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-243373404,Monthly rent,expense,22000,NEFT,need,personal,188864,,,,,,,no,recurring
+R0518,2026-10-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-219001557,"Credit card bill payment (Sep spend, full payment)",transfer,31924,NetBanking,neutral,personal,156940,,,,,,,no,card_bill
+R0519,2026-10-06,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/440752864/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,545,UPI,need,personal,156395,,,,,,,no,food
+R0520,2026-10-06,bank,HDFC Savings,transport,cab,Ola,UPI/294934837/OLA/ola@okaxis,Ola ride,expense,390,UPI,need,personal,156005,,,,,,,no,
+R0521,2026-10-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 254236 GEMINI API,LLM API credits,expense,4800,Card,need,business,,,,,,,,no,recurring
+R0522,2026-10-06,journal,,reflection,,,,"Burnt out, took two days off",,,,,,,,EVT-BURNOUT,,4.5,1,1,no,burnout;turning_point
+R0523,2026-10-07,project_log,,work,,,,Architecture and planning,,,,,,,Startup MVP,,11.8,,,,no,work
+R0524,2026-10-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 618824 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0525,2026-10-07,bank,HDFC Savings,transport,cab,Uber,UPI/688754913/UBER/uber@okaxis,Uber ride,expense,361,UPI,need,personal,155644,,,,,,,no,
+R0526,2026-10-07,journal,,reflection,,,,"Argument with a close friend, said things I regret, do not want this shared",,,,,,,,,,5.0,1,1,yes,relationship
+R0527,2026-10-08,journal,,reflection,,,,"Running on fumes, no energy for anything else",,,,,,,,,,5.1,2,2,no,mood
+R0528,2026-10-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-138287004,Broadband,expense,999,AutoDebit,need,personal,154645,,,,,,,no,recurring
+R0529,2026-10-09,calendar,,meeting,,,,Roadmap review,,,,,,,,,1,,,,no,meeting
+R0530,2026-10-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-546128751,Mobile recharge,expense,599,AutoDebit,need,personal,154046,,,,,,,no,recurring
+R0531,2026-10-10,journal,,reflection,,,,"Running on fumes, no energy for anything else",,,,,,,,,,4.9,2,1,no,mood
+R0532,2026-10-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-599644459,Mutual fund SIP,investment,5000,AutoDebit,saving,personal,149046,,,,,,,no,recurring;saving
+R0533,2026-10-10,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 990577 SWIGGY,Swiggy dinner,expense,587,Card,want,personal,,,,,,,,no,food;late_night
+R0534,2026-10-10,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/508342780/HP PETROL PUMP/hp@okaxis,Fuel,expense,679,UPI,need,personal,148367,,,,,,,no,
+R0535,2026-10-11,calendar,,meeting,,,,Investor call,,,,,,,,,1,,,,no,meeting
+R0536,2026-10-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/811379722/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,143367,,,,,,,no,family
+R0537,2026-10-11,bank,HDFC Savings,transport,cab,Ola,UPI/756908756/OLA/ola@okaxis,Ola ride,expense,260,UPI,need,personal,143107,,,,,,,no,
+R0538,2026-10-12,calendar,,meeting,,,,Sprint planning,,,,,,,,,1.5,,,,no,meeting
+R0539,2026-10-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/177284698/CSPDCL/cspdcl@okaxis,Electricity bill,expense,2064,UPI,need,personal,141043,,,,,,,no,recurring
+R0540,2026-10-12,card,ICICI Credit Card,shopping,clothing,Myntra,POS 684207 MYNTRA,Myntra order,expense,3600,Card,want,personal,,,,,,,,no,impulse
+R0541,2026-10-12,bank,HDFC Savings,health,consultation,Apollo Clinic,UPI/319436598/APOLLO CLINIC/apollo@okaxis,Doctor consultation,expense,900,UPI,need,personal,140143,,EVT-BURNOUT,,,,,yes,health
+R0542,2026-10-12,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/355385635/APOLLO PHARMACY/apollo@okaxis,Medicines,expense,640,UPI,need,personal,139503,,EVT-BURNOUT,,,,,yes,health
+R0543,2026-10-12,journal,,reflection,,,,"Doctor visit, blood pressure was high, told to reduce stress",,,,,,,,EVT-BURNOUT,,5.0,2,2,yes,health
+R0544,2026-10-13,bank,HDFC Savings,transport,cab,Ola,UPI/870962980/OLA/ola@okaxis,Ola ride,expense,178,UPI,need,personal,139325,,,,,,,no,
+R0545,2026-10-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 591173 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0546,2026-10-14,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 709331 ZOMATO,Zomato late-night order,expense,522,Card,want,personal,,,,,,,,no,food;late_night
+R0547,2026-10-15,calendar,,meeting,,,,Design review,,,,,,,,,2,,,,no,meeting
+R0548,2026-10-15,bank,HDFC Savings,groceries,groceries,DMart,UPI/476368397/DMART/dmart@okaxis,DMart groceries,expense,1105,UPI,need,personal,138220,,,,,,,no,food
+R0549,2026-10-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 268888 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0550,2026-10-17,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 67235 AMAZON,Amazon order,expense,3400,Card,want,personal,,,,,,,,no,impulse
+R0551,2026-10-17,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/540279579/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,363,UPI,need,personal,137857,,,,,,,no,health
+R0552,2026-10-18,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 560235 SWIGGY,Swiggy lunch at desk,expense,528,Card,want,personal,,,,,,,,no,food;late_night
+R0553,2026-10-18,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 652795 AMAZON,Amazon order,expense,2525,Card,want,personal,,,,,,,,no,impulse
+R0554,2026-10-19,calendar,,meeting,,,,Sprint planning,,,,,,,,,0.5,,,,no,meeting
+R0555,2026-10-19,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/992676802/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,387,UPI,want,personal,137470,,,,,,,no,food;late_night
+R0556,2026-10-20,calendar,,meeting,,,,Client sync,,,,,,,,,1,,,,no,meeting
+R0557,2026-10-20,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 597738 AMAZON,Refund for returned order,refund,1799,Card,want,personal,,,,,,,,no,refund
+R0558,2026-10-21,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 450217 SWIGGY,Swiggy lunch at desk,expense,682,Card,want,personal,,,,,,,,no,food;late_night
+R0559,2026-10-21,card,ICICI Credit Card,shopping,clothing,Myntra,POS 721397 MYNTRA,Myntra order,expense,1397,Card,want,personal,,,,,,,,no,impulse
+R0560,2026-10-21,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/690485986/HP PETROL PUMP/hp@okaxis,Fuel,expense,997,UPI,need,personal,136473,,,,,,,no,
+R0561,2026-10-22,calendar,,meeting,,,,Standup,,,,,,,,,1,,,,no,meeting
+R0562,2026-10-23,calendar,,meeting,,,,Design review,,,,,,,,,1.5,,,,no,meeting
+R0563,2026-10-25,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/758809425/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,824,UPI,need,personal,135649,,,,,,,no,food
+R0564,2026-10-26,project_log,,work,,,,Bug fixing and release prep,,,,,,,Client Work,,11.5,,,,no,work
+R0565,2026-10-26,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/423606943/ZOMATO/zomato@okaxis,Zomato late-night order,expense,741,UPI,want,personal,134908,,,,,,,no,food;late_night
+R0566,2026-10-27,card,ICICI Credit Card,food_delivery,meal_delivery,Zomato,POS 813986 ZOMATO,Zomato lunch at desk,expense,462,Card,want,personal,,,,,,,,no,food;late_night
+R0567,2026-10-28,bank,HDFC Savings,income_business,product_revenue,Razorpay,NEFT-RAZORPAY-417055915,Product subscription settlement,income,11000,NEFT,neutral,business,145908,,,,,,,no,revenue
+R0568,2026-10-29,journal,,reflection,,,,"Neither great nor bad, got the basics done",,,,,,,,,,5.0,3,2,no,mood
+R0569,2026-10-30,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,1.5,,,,no,meeting
+R0570,2026-10-31,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 426447 SWIGGY,Swiggy dinner,expense,490,Card,want,personal,,,,,,,,no,food;late_night
+R0571,2026-10-31,card,ICICI Credit Card,shopping,online_retail,Flipkart,POS 451277 FLIPKART,Flipkart order,expense,840,Card,want,personal,,,,,,,,no,impulse
+R0572,2026-11-01,journal,,reflection,,,,"Productive morning, slow afternoon",,,,,,,,,,7.3,3,4,no,mood
+R0573,2026-11-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-464399317,Gym membership,expense,1500,AutoDebit,want,personal,144408,,,,,,,no,recurring;exercise
+R0574,2026-11-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/723732588/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,138408,,,,,,,no,recurring
+R0575,2026-11-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-414812319,Bike loan EMI,expense,6200,AutoDebit,need,personal,132208,,,,,,,no,recurring;debt
+R0576,2026-11-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 547140 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0577,2026-11-03,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/978881305/RAPIDO/rapido@okaxis,Rapido ride,expense,390,UPI,need,personal,131818,,,,,,,no,
+R0578,2026-11-03,calendar,,learning,,,,Started prompt engineering workshop,,,,,,,,,3,,4,4,no,learning
+R0579,2026-11-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 684227 AWS,AWS monthly bill,expense,5500,Card,need,business,,,,,,,,no,recurring
+R0580,2026-11-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-550007270,Monthly rent,expense,22000,NEFT,need,personal,109818,,,,,,,no,recurring
+R0581,2026-11-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-539421097,"Credit card bill payment (Oct spend, full payment)",transfer,32950,NetBanking,neutral,personal,76868,,,,,,,no,card_bill
+R0582,2026-11-06,activity,,health,,,,Morning run 6 km,,,,,,,,,1.2,,,,no,exercise
+R0583,2026-11-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 941200 GEMINI API,LLM API credits,expense,4000,Card,need,business,,,,,,,,no,recurring
+R0584,2026-11-06,bank,HDFC Savings,gifts,festival,Local Market,UPI/705504631/LOCAL MARKET/local@okaxis,Diwali sweets and gifts,expense,6500,UPI,want,personal,70368,,EVT-DIWALI,,,,,no,festival
+R0585,2026-11-07,activity,,health,,,,Morning run 5 km,,,,,,,,,1.1,,,,no,exercise
+R0586,2026-11-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 660662 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0587,2026-11-07,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 87213 AMAZON,Amazon order,expense,1324,Card,want,personal,,,,,,,,no,
+R0588,2026-11-08,activity,,health,,,,Morning run 6 km,,,,,,,,,1.1,,,,no,exercise
+R0589,2026-11-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-496686101,Broadband,expense,999,AutoDebit,need,personal,69369,,,,,,,no,recurring
+R0590,2026-11-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-601944535,Mobile recharge,expense,599,AutoDebit,need,personal,68770,,,,,,,no,recurring
+R0591,2026-11-09,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/252592126/SWIGGY/swiggy@okaxis,Swiggy lunch at desk,expense,667,UPI,want,personal,68103,,,,,,,no,food
+R0592,2026-11-09,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/268336359/RAPIDO/rapido@okaxis,Rapido ride,expense,359,UPI,need,personal,67744,,,,,,,no,
+R0593,2026-11-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-739883170,Mutual fund SIP,investment,8000,AutoDebit,saving,personal,59744,,,,,,,no,recurring;saving
+R0594,2026-11-11,calendar,,meeting,,,,Design review,,,,,,,,,2,,,,no,meeting
+R0595,2026-11-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/510970782/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,54744,,,,,,,no,family
+R0596,2026-11-12,activity,,health,,,,Morning run 6 km,,,,,,,,,1.2,,,,no,exercise
+R0597,2026-11-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/705439143/CSPDCL/cspdcl@okaxis,Electricity bill,expense,1740,UPI,need,personal,53004,,,,,,,no,recurring
+R0598,2026-11-12,bank,HDFC Savings,groceries,groceries,DMart,UPI/612208459/DMART/dmart@okaxis,DMart groceries,expense,822,UPI,need,personal,52182,,,,,,,no,food
+R0599,2026-11-12,bank,HDFC Savings,transport,cab,Uber,UPI/313843612/UBER/uber@okaxis,Uber ride,expense,365,UPI,need,personal,51817,,,,,,,no,
+R0600,2026-11-12,bank,HDFC Savings,dining_out,cafe,Cafe Coffee Day,UPI/242789451/CAFE COFFEE DAY/cafe@okaxis,Coffee with two juniors I mentored,expense,600,UPI,want,personal,51217,,EVT-MENTOR,,,,,no,mentoring
+R0601,2026-11-12,calendar,,work,,,,"Mentored two juniors, loved it",,,,,,,,EVT-MENTOR,5,,5,4,no,mentoring
+R0602,2026-11-13,calendar,,meeting,,,,Roadmap review,,,,,,,,,0.5,,,,no,meeting
+R0603,2026-11-13,project_log,,work,,,,Feature work and code review,,,,,,,Startup MVP,,5.1,,,,no,work
+R0604,2026-11-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 489896 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0605,2026-11-15,journal,,reflection,,,,"Clear head, great focus today",,,,,,,,,,6.7,4,3,no,mood
+R0606,2026-11-15,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/197529259/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,821,UPI,need,personal,50396,,,,,,,no,food
+R0607,2026-11-15,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/477008021/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,492,UPI,need,personal,49904,,,,,,,no,health
+R0608,2026-11-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 793616 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0609,2026-11-15,journal,,reflection,,,,New rule: no work after 8pm. Slept 8 hours for the first time in months,,,,,,,,,,8.0,4,4,no,habit;turning_point
+R0610,2026-11-16,calendar,,meeting,,,,Investor call,,,,,,,,,1,,,,no,meeting
+R0611,2026-11-18,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/810450435/HP PETROL PUMP/hp@okaxis,Fuel,expense,859,UPI,need,personal,49045,,,,,,,no,
+R0612,2026-11-18,bank,HDFC Savings,dining_out,restaurant,Barbeque Nation,UPI/101017350/BARBEQUE NATION/barbeque@okaxis,Barbeque Nation outing,expense,2197,UPI,want,personal,46848,,,,,,,no,social
+R0613,2026-11-19,journal,,reflection,,,,"Energy was high, finished early and went for a walk",,,,,,,,,,6.9,4,4,no,mood
+R0614,2026-11-19,activity,,health,,,,Morning run 6 km,,,,,,,,,1.4,,,,no,exercise
+R0615,2026-11-20,bank,HDFC Savings,transport,cab,Uber,UPI/510012417/UBER/uber@okaxis,Uber ride,expense,420,UPI,need,personal,46428,,,,,,,no,
+R0616,2026-11-22,bank,HDFC Savings,wellbeing,therapy,Counselling (Dr. Rao),UPI/215876439/COUNSELLING (DR. RAO)/counselling@okaxis,Counselling session,expense,1500,UPI,need,personal,44928,,EVT-WELLBEING,,,,,yes,wellbeing
+R0617,2026-11-25,journal,,reflection,,,,"Clear head, great focus today",,,,,,,,,,6.8,4,4,no,mood
+R0618,2026-11-26,bank,HDFC Savings,income_client,consulting_invoice,Sunrise Logistics,NEFT-SUNRISE LOGISTICS-450085115,Invoice INV-005 received,income,70000,NEFT,neutral,business,114928,Client Work,,,,,,no,client
+R0619,2026-11-26,project_log,,work,,,,Feature work and code review,,,,,,,Client Work,,5.5,,,,no,work
+R0620,2026-11-26,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/707536022/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,796,UPI,need,personal,114132,,,,,,,no,food
+R0621,2026-11-28,bank,HDFC Savings,income_business,product_revenue,Razorpay,NEFT-RAZORPAY-760531655,Product subscription settlement,income,19000,NEFT,neutral,business,133132,,,,,,,no,revenue
+R0622,2026-11-28,bank,HDFC Savings,food_delivery,meal_delivery,Swiggy,UPI/679201694/SWIGGY/swiggy@okaxis,Swiggy dinner,expense,350,UPI,want,personal,132782,,,,,,,no,food
+R0623,2026-11-28,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/251075993/HP PETROL PUMP/hp@okaxis,Fuel,expense,755,UPI,need,personal,132027,,,,,,,no,
+R0624,2026-11-28,bank,HDFC Savings,debt,family_loan,Family (UPI),UPI/449438324/FAMILY (UPI)/family@okaxis,Repaid family loan in full,loan_repay,40000,UPI,neutral,personal,92027,,,,,,,yes,debt
+R0625,2026-11-28,journal,,reflection,,,,"Repaid the family loan, huge relief",,,,,,,,,,7.2,4,4,yes,money
+R0626,2026-11-29,calendar,,meeting,,,,Investor call,,,,,,,,,0.5,,,,no,meeting
+R0627,2026-11-29,bank,HDFC Savings,groceries,groceries,BigBasket,UPI/775873544/BIGBASKET/bigbasket@okaxis,BigBasket groceries,expense,1363,UPI,need,personal,90664,,,,,,,no,food
+R0628,2026-11-30,calendar,,meeting,,,,Sprint planning,,,,,,,,,1,,,,no,meeting
+R0629,2026-11-30,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/705906546/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,377,UPI,want,personal,90287,,,,,,,no,food
+R0630,2026-12-01,calendar,,meeting,,,,Design review,,,,,,,,,1.5,,,,no,meeting
+R0631,2026-12-01,bank,HDFC Savings,fitness,gym_membership,Anytime Fitness,AUTODEBIT-ANYTIME FITNESS-503564046,Gym membership,expense,1500,AutoDebit,want,personal,88787,,,,,,,no,recurring;exercise
+R0632,2026-12-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/560850950/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,82787,,,,,,,no,recurring
+R0632,2026-12-01,bank,HDFC Savings,business_office,coworking,Raipur Cowork Hub,UPI/560850950/RAIPUR COWORK HUB/raipur@okaxis,Coworking desk,expense,6000,UPI,need,business,82787,,,,,,,no,recurring
+R0633,2026-12-02,bank,HDFC Savings,emi_loan,vehicle_loan,Bajaj Finance EMI,AUTODEBIT-BAJAJ FINANCE EMI-563516937,Bike loan EMI,expense,6200,AutoDebit,need,personal,76587,,,,,,,no,recurring;debt
+R0634,2026-12-03,journal,,reflection,,,,"Some good work, some noise",,,,,,,,,,7.6,3,4,no,mood
+R0635,2026-12-03,card,ICICI Credit Card,subscriptions,video_streaming,Netflix,POS 26281 NETFLIX,Netflix subscription,expense,649,Card,want,personal,,,,,,,,no,recurring
+R0636,2026-12-03,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/629795172/HP PETROL PUMP/hp@okaxis,Fuel,expense,716,UPI,need,personal,75871,,,,,,,no,
+R0637,2026-12-04,bank,HDFC Savings,transport,cab,Uber,UPI/412989925/UBER/uber@okaxis,Uber ride,expense,218,UPI,need,personal,75653,,,,,,,no,
+R0638,2026-12-04,card,ICICI Credit Card,business_cloud,cloud_infra,AWS,POS 939492 AWS,AWS monthly bill,expense,5100,Card,need,business,,,,,,,,no,recurring
+R0639,2026-12-05,bank,HDFC Savings,housing,rent,Landlord R Sharma,NEFT-LANDLORD R SHARMA-860529763,Monthly rent,expense,24000,NEFT,need,personal,51653,,,,,,,no,recurring
+R0640,2026-12-05,bank,HDFC Savings,transport,cab,Ola,UPI/507786244/OLA/ola@okaxis,Ola ride,expense,138,UPI,need,personal,51515,,,,,,,no,
+R0641,2026-12-05,journal,,reflection,,,,"Thinking about raising funds versus taking a job, not ready to tell anyone",,,,,,,,,,7.0,3,3,yes,career
+R0642,2026-12-05,bank,HDFC Savings,transfer,credit_card_payment,ICICI Credit Card Bill,NETBANKING-ICICI CREDIT CARD BILL-512200406,"Credit card bill payment (Nov spend, full payment)",transfer,14342,NetBanking,neutral,personal,37173,,,,,,,no,card_bill
+R0643,2026-12-06,activity,,health,,,,Morning run 5 km,,,,,,,,,1.2,,,,no,exercise
+R0644,2026-12-06,card,ICICI Credit Card,business_ai,api_credits,Gemini API,POS 754351 GEMINI API,LLM API credits,expense,3800,Card,need,business,,,,,,,,no,recurring
+R0645,2026-12-07,card,ICICI Credit Card,subscriptions,music_streaming,Spotify,POS 746091 SPOTIFY,Spotify subscription,expense,119,Card,want,personal,,,,,,,,no,recurring
+R0646,2026-12-07,card,ICICI Credit Card,food_delivery,meal_delivery,Swiggy,POS 749492 SWIGGY,Swiggy late-night order,expense,490,Card,want,personal,,,,,,,,no,food
+R0647,2026-12-08,bank,HDFC Savings,telecom,broadband,Airtel Xstream,AUTODEBIT-AIRTEL XSTREAM-378984599,Broadband,expense,999,AutoDebit,need,personal,36174,,,,,,,no,recurring
+R0648,2026-12-09,bank,HDFC Savings,telecom,mobile,Jio,AUTODEBIT-JIO-895670846,Mobile recharge,expense,599,AutoDebit,need,personal,35575,,,,,,,no,recurring
+R0649,2026-12-10,activity,,health,,,,Morning run 6 km,,,,,,,,,1.3,,,,no,exercise
+R0650,2026-12-10,bank,HDFC Savings,investment,mutual_fund_sip,Zerodha Coin SIP,AUTODEBIT-ZERODHA COIN SIP-422984442,Mutual fund SIP,investment,8000,AutoDebit,saving,personal,27575,,,,,,,no,recurring;saving
+R0651,2026-12-10,bank,HDFC Savings,groceries,groceries,DMart,UPI/632903976/DMART/dmart@okaxis,DMart groceries,expense,1110,UPI,need,personal,26465,,,,,,,no,food
+R0652,2026-12-10,journal,,reflection,,,,"Raised my SIP back up, planning a budget for next year",,,,,,,,,,7.3,4,4,no,money;habit
+R0653,2026-12-11,activity,,health,,,,Morning run 5 km,,,,,,,,,1.0,,,,no,exercise
+R0654,2026-12-11,bank,HDFC Savings,family_support,monthly_support,Mom (UPI),UPI/369582516/MOM (UPI)/mom@okaxis,Monthly support to Mom,expense,5000,UPI,need,personal,21465,,,,,,,no,family
+R0655,2026-12-12,bank,HDFC Savings,utilities,electricity,CSPDCL,UPI/546130833/CSPDCL/cspdcl@okaxis,Electricity bill,expense,1608,UPI,need,personal,19857,,,,,,,no,recurring
+R0656,2026-12-13,activity,,health,,,,Morning run 5 km,,,,,,,,,0.8,,,,no,exercise
+R0657,2026-12-13,calendar,,meeting,,,,Sprint planning,,,,,,,,,1,,,,no,meeting
+R0658,2026-12-13,bank,HDFC Savings,groceries,groceries,DMart,UPI/121121919/DMART/dmart@okaxis,DMart groceries,expense,678,UPI,need,personal,19179,,,,,,,no,food
+R0659,2026-12-13,bank,HDFC Savings,food_delivery,meal_delivery,Zomato,UPI/442687437/ZOMATO/zomato@okaxis,Zomato lunch at desk,expense,519,UPI,want,personal,18660,,,,,,,no,food
+R0660,2026-12-14,card,ICICI Credit Card,subscriptions,ai_tool,ChatGPT Plus,POS 163185 CHATGPT PLUS,ChatGPT Plus,expense,1950,Card,want,business,,,,,,,,no,recurring
+R0661,2026-12-15,journal,,reflection,,,,"Clear head, great focus today",,,,,,,,,,6.8,4,3,no,mood
+R0662,2026-12-15,project_log,,work,,,,Architecture and planning,,,,,,,Startup MVP,,6.5,,,,no,work
+R0663,2026-12-15,card,ICICI Credit Card,shopping,clothing,Myntra,POS 17607 MYNTRA,Myntra order,expense,1176,Card,want,personal,,,,,,,,no,
+R0664,2026-12-15,bank,HDFC Savings,health,pharmacy,Apollo Pharmacy,UPI/407517889/APOLLO PHARMACY/apollo@okaxis,Pharmacy,expense,460,UPI,need,personal,18200,,,,,,,no,health
+R0665,2026-12-15,card,ICICI Credit Card,software_tools,productivity,Notion,POS 857989 NOTION,Notion team plan,expense,800,Card,need,business,,,,,,,,no,recurring
+R0666,2026-12-15,retro,,retrospective,,,,"Q4 retro: boundaries worked, more sleep and exercise, less firefighting, revenue growing every month",,,,,,,,,,,,,no,retro
+R0667,2026-12-18,journal,,reflection,,,,"Proud of recovering from October, want a calmer next year",,,,,,,,,,7.4,4,4,no,mood
+R0668,2026-12-20,bank,HDFC Savings,transport,bike_taxi,Rapido,UPI/612105815/RAPIDO/rapido@okaxis,Rapido ride,expense,211,UPI,need,personal,17989,,,,,,,no,
+R0669,2026-12-21,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/125528128/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,1303,UPI,need,personal,16686,,,,,,,no,food
+R0670,2026-12-21,bank,HDFC Savings,dining_out,cafe,Cafe Coffee Day,UPI/230874107/CAFE COFFEE DAY/cafe@okaxis,Cafe Coffee Day outing,expense,1633,UPI,want,personal,15053,,,,,,,no,social
+R0671,2026-12-22,bank,HDFC Savings,income_client,consulting_invoice,Sunrise Logistics,NEFT-SUNRISE LOGISTICS-808732788,Invoice INV-006 received,income,80000,NEFT,neutral,business,95053,Client Work,,,,,,no,client
+R0672,2026-12-22,bank,HDFC Savings,transport,cab,Ola,UPI/767530924/OLA/ola@okaxis,Ola ride,expense,423,UPI,need,personal,94630,,,,,,,no,
+R0673,2026-12-23,bank,HDFC Savings,transport,fuel,HP Petrol Pump,UPI/576169748/HP PETROL PUMP/hp@okaxis,Fuel,expense,651,UPI,need,personal,93979,,,,,,,no,
+R0674,2026-12-24,card,ICICI Credit Card,travel,flights,IndiGo,POS 603950 INDIGO,Flights to Goa,expense,11000,Card,want,personal,,,EVT-GOA,,,,,no,travel;holiday
+R0675,2026-12-24,card,ICICI Credit Card,travel,stay,MakeMyTrip Stay,POS 717060 MAKEMYTRIP STAY,Goa stay,expense,9000,Card,want,personal,,,EVT-GOA,,,,,no,travel;holiday
+R0676,2026-12-25,project_log,,work,,,,Architecture and planning,,,,,,,Startup MVP,,6.6,,,,no,work
+R0677,2026-12-26,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,7.4,4,4,no,mood
+R0678,2026-12-27,journal,,reflection,,,,"Good conversation with the team, lots of ideas",,,,,,,,,,8.2,4,4,no,mood
+R0679,2026-12-27,activity,,health,,,,Morning run 6 km,,,,,,,,,1.3,,,,no,exercise
+R0680,2026-12-27,card,ICICI Credit Card,shopping,online_retail,Amazon,POS 924440 AMAZON,Amazon order,expense,1375,Card,want,personal,,,,,,,,no,
+R0681,2026-12-28,bank,HDFC Savings,income_business,product_revenue,Razorpay,NEFT-RAZORPAY-939350750,Product subscription settlement,income,42000,NEFT,neutral,business,135979,,,,,,,no,revenue
+R0682,2026-12-28,calendar,,meeting,,,,1:1 mentoring,,,,,,,,,0.5,,,,no,meeting
+R0683,2026-12-29,activity,,health,,,,Morning run 5 km,,,,,,,,,1.2,,,,no,exercise
+R0684,2026-12-29,bank,HDFC Savings,business_legal,accounting,CA Mehta & Associates,NETBANKING-CA MEHTA & ASSOCIATES-246501580,Quarterly CA fee,expense,4000,NetBanking,need,business,131979,,,,,,,no,compliance
+R0685,2026-12-30,bank,HDFC Savings,groceries,quick_commerce,Blinkit,UPI/987775436/BLINKIT/blinkit@okaxis,Blinkit groceries,expense,886,UPI,need,personal,131093,,,,,,,no,food
+R0686,2026-12-31,bank,HDFC Savings,income_other,savings_interest,HDFC Bank,NEFT-HDFC BANK-521324325,Savings account interest,income,1800,NEFT,neutral,personal,132893,,,,,,,no,interest

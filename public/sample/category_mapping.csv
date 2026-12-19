@@ -1,0 +1,56 @@
+match_pattern_regex,merchant_clean,category,subcategory,necessity,expense_type,notes
+LANDLORD|SHARMA,Landlord R Sharma,housing,rent,need,personal,
+CSPDCL|ELECTRIC,CSPDCL,utilities,electricity,need,personal,
+AIRTEL,Airtel Xstream,telecom,broadband,need,personal,
+JIO,Jio,telecom,mobile,need,personal,
+NETFLIX,Netflix,subscriptions,video_streaming,want,personal,
+SPOTIFY,Spotify,subscriptions,music_streaming,want,personal,
+OPENAI|CHATGPT,ChatGPT Plus,subscriptions,ai_tool,want,personal,"personal before April, business from April"
+NOTION,Notion,software_tools,productivity,need,business,
+ANYTIME|FITNESS,Anytime Fitness,fitness,gym_membership,want,personal,
+ZERODHA|COIN|SIP,Zerodha Coin SIP,investment,mutual_fund_sip,saving,personal,"INVESTMENT: counts toward savings rate, not spending"
+BAJAJ,Bajaj Finance EMI,emi_loan,vehicle_loan,need,personal,
+STAR HEALTH,Star Health,insurance,health_insurance,need,personal,
+BIGBASKET,BigBasket,groceries,groceries,need,personal,
+BLINKIT,Blinkit,groceries,quick_commerce,need,personal,
+DMART|AVENUE SUPER,DMart,groceries,groceries,need,personal,
+SWIGGY,Swiggy,food_delivery,meal_delivery,want,personal,
+ZOMATO,Zomato,food_delivery,meal_delivery,want,personal,
+AMAZON,Amazon,shopping,online_retail,want,personal,
+MYNTRA,Myntra,shopping,clothing,want,personal,
+FLIPKART,Flipkart,shopping,online_retail,want,personal,
+UBER,Uber,transport,cab,need,personal,
+OLA,Ola,transport,cab,need,personal,
+RAPIDO,Rapido,transport,bike_taxi,need,personal,
+HP PETROL|FUEL,HP Petrol Pump,transport,fuel,need,personal,
+APOLLO PHARM,Apollo Pharmacy,health,pharmacy,need,personal,
+APOLLO CLINIC,Apollo Clinic,health,consultation,need,personal,
+CCD|COFFEE DAY,Cafe Coffee Day,dining_out,cafe,want,personal,
+BARBEQUE,Barbeque Nation,dining_out,restaurant,want,personal,
+MOM|FAMILY SUPPORT,Mom (UPI),family_support,monthly_support,need,personal,
+AWS|AMAZON WEB,AWS,business_cloud,cloud_infra,need,business,
+GOOGLE CLOUD|GEMINI,Gemini API,business_ai,api_credits,need,business,
+COWORK,Raipur Cowork Hub,business_office,coworking,need,business,
+VAKIL,Vakilsearch,business_legal,incorporation,need,business,
+MEHTA,CA Mehta & Associates,business_legal,accounting,need,business,
+META|FACEBK,Meta Ads,business_marketing,paid_ads,want,business,
+INDIGO,IndiGo,travel,flights,want,personal,
+IRCTC,IRCTC,travel,train,need,personal,
+MAKEMYTRIP,MakeMyTrip Stay,travel,stay,want,personal,
+RESORT,Resort Booking,travel,stay,want,personal,
+TANISHQ,Tanishq,gifts,gifts,want,personal,
+LOCAL MARKET|SWEETS,Local Market,gifts,festival,want,personal,
+TEAM DINNER,Team Dinner,business_team,team_event,want,business,
+DR RAO|COUNSEL,Counselling (Dr. Rao),wellbeing,therapy,need,personal,
+ICICI BANK|FIN CHARGE,ICICI Bank,fees_interest,card_interest,need,personal,interest signals carried card balance
+ICICI CARD|CC PAYMENT,ICICI Credit Card Bill,transfer,credit_card_payment,neutral,personal,"TRANSFER: exclude from spending, the underlying card purchases are already counted"
+ACME|SALARY,Acme Technologies,income_salary,salary,neutral,personal,salary credit
+ACME|FULL AND FINAL,Acme Technologies F&F,income_salary,full_and_final,neutral,personal,"one-off settlement, not recurring income"
+KIRAN RETAIL,Kiran Retail Pvt Ltd,income_client,consulting_invoice,neutral,business,"client income, lumpy, watch payment delays"
+SUNRISE LOG,Sunrise Logistics,income_client,consulting_invoice,neutral,business,"client income, lumpy"
+RAZORPAY|SETTLEMENT,Razorpay,income_business,product_revenue,neutral,business,"product revenue, recurring and growing"
+INCOME TAX|ITR,Income Tax Dept,income_other,tax_refund,neutral,personal,
+HDFC BANK|INT PD,HDFC Bank,income_other,savings_interest,neutral,personal,
+DEVFEST|HACKATHON,DevFest Hackathon,income_other,prize,neutral,personal,"one-off prize, exclude from run-rate"
+STARTUP CELL|GRANT,State Startup Cell,income_other,grant,neutral,business,"one-off grant, exclude from run-rate"
+FAMILY|LOAN,Family (UPI),debt,family_loan,neutral,personal,"DEBT: loan in/out, not income or spending"
