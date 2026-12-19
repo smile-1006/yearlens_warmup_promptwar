@@ -39,6 +39,7 @@ export default function AskPage() {
   const [compare, setCompare] = useState<{ before: string; after: string } | null>(null);
   const [rerunNote, setRerunNote] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const correctionRef = useRef<HTMLTextAreaElement>(null);
   const drawer = useRecordDrawer();
 
   const isShareable = privacyMode === 'shareable';
@@ -53,7 +54,17 @@ export default function AskPage() {
   }, [chat.length, busy]);
 
   const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
-    const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
+    const disagreeAndRerun = () => {
+    correctionRef.current?.focus();
+    if (correctionText.trim()) {
+      saveCorrection();
+    }
+    if (lastQuestion && (correctionText.trim() || corrections.length > 0)) {
+      void rerunWithCorrection();
+    }
+  };
+
+  const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
     if (isAiConfigured() && !isMetaDataset) {
       try {
         const { text, evidence } = await claudeChat(
@@ -122,6 +133,16 @@ export default function AskPage() {
     setCorrections([...corrections, { id: `C${Date.now()}`, text: t, createdAt: Date.now() }]);
     setCorrectionText('');
     push('success', 'Correction saved. Re-run your last question to see the effect.');
+  };
+
+  const disagreeAndRerun = () => {
+    correctionRef.current?.focus();
+    if (correctionText.trim()) {
+      saveCorrection();
+    }
+    if (lastQuestion && (correctionText.trim() || corrections.length > 0)) {
+      void rerunWithCorrection();
+    }
   };
 
   const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
@@ -205,9 +226,20 @@ export default function AskPage() {
                       </div>
                     )}
                     {t.role === 'assistant' && t.engine && (
-                      <p className="mt-1.5 text-[10px] font-medium uppercase tracking-wide text-stone-500 dark:text-stone-300">
-                        {t.engine === 'claude' ? 'Claude' : 'Local engine'}
-                      </p>
+                      <div className="mt-1.5 flex items-center justify-between gap-2">
+                        <p className="text-[10px] font-medium uppercase tracking-wide text-stone-500 dark:text-stone-300">
+                          {t.engine === 'claude' ? 'Gemini' : 'Local engine'}
+                        </p>
+                        {lastQuestion && (
+                          <button
+                            type="button"
+                            onClick={disagreeAndRerun}
+                            className="text-[11px] font-medium text-primary-700 underline hover:text-primary-900 dark:text-primary-300"
+                          >
+                            I disagree
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 </div>
@@ -244,6 +276,7 @@ export default function AskPage() {
             Add context or challenge a conclusion
           </label>
           <textarea
+            ref={correctionRef}
             id="correction"
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}

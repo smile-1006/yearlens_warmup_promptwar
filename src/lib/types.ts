@@ -78,7 +78,7 @@ export interface Correction {
 }
 
 export type InsightType = 'pattern' | 'turning_point' | 'blind_spot' | 'drain' | 'energy';
-export type Confidence = 'high' | 'medium' | 'low';
+export type Confidence = 'high' | 'medium' | 'low' | 'none';
 export type PrivacyMode = 'private' | 'shareable';
 
 export interface Insight {
@@ -89,6 +89,9 @@ export interface Insight {
   statLabel?: string;
   evidence: string[];
   confidence: Confidence;
+  confidenceAdjusted?: boolean;
+  evidenceCount?: number;
+  evidenceMonths?: number;
   caveat: string;
 }
 
@@ -115,6 +118,11 @@ export interface PlanGoal {
   firstStep: string;
   check: string;
   lighterMonths: string;
+  confidence?: Confidence;
+  confidenceAdjusted?: boolean;
+  evidenceCount?: number;
+  evidenceMonths?: number;
+  caveat?: string;
 }
 
 export interface PlanActionItem {

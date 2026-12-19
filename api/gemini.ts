@@ -81,13 +81,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'Invalid request body' });
   }
 
-  const { model, system, prompt, maxTokens } = body as Record<string, unknown>;
+  const { model, system, prompt, maxTokens, json } = body as Record<string, unknown>;
   if (
     typeof model !== 'string' ||
     typeof system !== 'string' ||
     typeof prompt !== 'string' ||
     typeof maxTokens !== 'number' ||
     !Number.isFinite(maxTokens) ||
+    (json !== undefined && typeof json !== 'boolean') ||
     system.length > MAX_SYSTEM_CHARS
   ) {
     return res.status(400).json({ error: 'Invalid request parameters' });
@@ -123,6 +124,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         generationConfig: {
           maxOutputTokens: clampedMaxTokens,
           temperature: 0.4,
+          ...(json ? { responseMimeType: 'application/json' } : {}),
           ...(model.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
         },
       }),

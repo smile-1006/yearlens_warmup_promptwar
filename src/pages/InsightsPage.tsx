@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { RefreshCw, AlertTriangle, ChevronDown, ChevronUp, ShieldCheck, Lock, FileSpreadsheet } from 'lucide-react';
+import { RefreshCw, AlertTriangle, ChevronDown, ChevronUp, ShieldCheck, Lock, FileSpreadsheet, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
@@ -8,6 +8,7 @@ import { claudeInsights, isAiConfigured } from '../lib/claude';
 import { getClaudeKey, getClaudeModel, loadJSON } from '../lib/storage';
 import { minimizeForAI } from '../lib/piiFilter';
 import { filterEvidenceIds, countHiddenPrivate } from '../lib/privacy';
+import { gradeConfidence } from '../lib/honesty';
 import { useRecordDrawer } from '../components/RecordDrawer';
 import type { InsightsResult, Insight, YearRecord, PrivacyMode } from '../lib/types';
 
@@ -19,7 +20,8 @@ const TYPE_TONE: Record<Insight['type'], 'blue' | 'amber' | 'red' | 'green' | 'n
   energy: 'green',
 };
 
-const CONF_TONE = { high: 'green', medium: 'amber', low: 'red' } as const;
+const CONF_TONE = { high: 'green', medium: 'amber', low: 'red', none: 'red' } as const;
+const CONF_LABEL = { high: 'Strong', medium: 'Moderate', low: 'Thin', none: 'Thin' } as const;
 
 export default function InsightsPage() {
   const {
@@ -196,15 +198,35 @@ function InsightCard({
     [ins.evidence, recordById, privacyMode]
   );
 
+  const grade = useMemo(() => gradeConfidence(ins.evidence, recordById), [ins.evidence, recordById]);
+  const evCount = ins.evidenceCount ?? grade.count;
+  const evMonths = ins.evidenceMonths ?? grade.months;
+
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge tone={TYPE_TONE[ins.type]}>{ins.type.replace('_', ' ')}</Badge>
-          <Badge tone={CONF_TONE[ins.confidence]}>{ins.confidence} confidence</Badge>
+          <Badge tone={CONF_TONE[ins.confidence]}>
+            {ins.confidence === 'high' ? (
+              <CheckCircle2 size={12} aria-hidden="true" />
+            ) : (
+              <AlertTriangle size={12} aria-hidden="true" />
+            )}
+            {CONF_LABEL[ins.confidence]}
+          </Badge>
+          {ins.confidenceAdjusted && (
+            <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+              Adjusted down by the app
+            </span>
+          )}
         </div>
         <span className="font-mono text-xs text-stone-500 dark:text-stone-400">#{index + 1}</span>
       </div>
+
+      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+        Why this confidence? {evCount} valid record{evCount === 1 ? '' : 's'} across {evMonths} month{evMonths === 1 ? '' : 's'}.
+      </p>
 
       <h2 className="font-display text-base font-semibold text-stone-900 dark:text-stone-50">{ins.title}</h2>
 
