@@ -3,14 +3,21 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { parseCsv, exportRecordsCsv, detectMapping, num } from '../src/lib/csv.ts';
+import {
+  parseCsv,
+  exportRecordsCsv,
+  detectMapping,
+  num,
+  SAMPLE_CSV_FILENAME,
+  SAMPLE_CSV_PUBLIC_PATH,
+} from '../src/lib/csv.ts';
 
-const samplePath = path.resolve('public/sample/yearwise_sample_2026.csv');
+const samplePath = path.resolve(SAMPLE_CSV_PUBLIC_PATH);
 const sampleText = fs.readFileSync(samplePath, 'utf8');
 
 describe('csv parser & formula-safe exporter', () => {
   it('parses the bundled sample CSV into exactly 318 rows with 8 private rows and exact csvRow numbers', () => {
-    const parsed = parseCsv(sampleText, 'yearwise_sample_2026.csv');
+    const parsed = parseCsv(sampleText, SAMPLE_CSV_FILENAME);
     assert.equal(parsed.error, undefined);
     assert.equal(parsed.records.length, 318);
     assert.equal(parsed.added, 318);

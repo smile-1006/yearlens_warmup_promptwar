@@ -25,6 +25,7 @@ import {
 import { localInsights, localPlan, localStory, applyDrainExclusions, localAnswer } from '../src/lib/localEngine.ts';
 import { encodeStory, decodeStory } from '../src/lib/share.ts';
 import { buildContext, stripFences } from '../src/lib/claude.ts';
+import { SAMPLE_CSV_FILENAME, SAMPLE_CSV_PUBLIC_PATH } from '../src/lib/csv.ts';
 
 function parseCsvSimple(text: string, fileName: string): YearRecord[] {
   const rows: string[][] = [];
@@ -89,9 +90,9 @@ function parseCsvSimple(text: string, fileName: string): YearRecord[] {
   });
 }
 
-const samplePath = path.resolve('public/sample/yearwise_sample_2026.csv');
+const samplePath = path.resolve(SAMPLE_CSV_PUBLIC_PATH);
 const sampleText = fs.readFileSync(samplePath, 'utf8');
-const sampleRecords = parseCsvSimple(sampleText, 'yearwise_sample_2026.csv');
+const sampleRecords = parseCsvSimple(sampleText, SAMPLE_CSV_FILENAME);
 
 describe('sample dataset & alignment', () => {
   it('contains exactly 318 rows and exactly 8 private rows', () => {

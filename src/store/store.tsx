@@ -27,7 +27,7 @@ import {
   getPrivacyMode,
   savePrivacyMode,
 } from '../lib/storage';
-import { parseCsv } from '../lib/csv';
+import { parseCsv, SAMPLE_CSV_FILENAME, fetchSampleCsvText } from '../lib/csv';
 import { publicRecords as getPublicRecords, filterRecordsByPrivacy } from '../lib/privacy';
 import { localInsights, localPlan } from '../lib/localEngine';
 
@@ -61,13 +61,6 @@ interface Store {
 }
 
 const Ctx = createContext<Store | null>(null);
-
-export const SAMPLE_CSV_FILENAME = 'yearwise_sample_2026.csv';
-
-export function getSampleCsvUrl(): string {
-  const base = import.meta.env.BASE_URL ?? '/';
-  return `${base.endsWith('/') ? base : `${base}/`}sample/${SAMPLE_CSV_FILENAME}`;
-}
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [session, setSessionState] = useState<Session | null>(() => getSession());
@@ -124,8 +117,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       seedingRef.current = hash;
       let cancelled = false;
       setSeeding(true);
-      fetch(getSampleCsvUrl())
-        .then((res) => (res.ok ? res.text() : Promise.reject(new Error(String(res.status)))))
+      fetchSampleCsvText()
         .then((text) => {
           if (cancelled) return;
           const parsed = parseCsv(text, SAMPLE_CSV_FILENAME);

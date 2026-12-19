@@ -7,6 +7,22 @@ export const MAX_CSV_BYTES = 10 * 1024 * 1024;
 export const MAX_CSV_ROWS = 50_000;
 export const MAX_DESC_LENGTH = 2000;
 
+export const SAMPLE_CSV_FILENAME = 'yearwise_sample_2026.csv';
+export const SAMPLE_CSV_PUBLIC_PATH = `public/sample/${SAMPLE_CSV_FILENAME}`;
+
+/** Resolve the runtime URL for the bundled sample CSV. */
+export function getSampleCsvUrl(): string {
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+  return `${base.endsWith('/') ? base : `${base}/`}sample/${SAMPLE_CSV_FILENAME}`;
+}
+
+/** Fetch the raw text of the bundled sample CSV. */
+export async function fetchSampleCsvText(): Promise<string> {
+  const res = await fetch(getSampleCsvUrl());
+  if (!res.ok) throw new Error(String(res.status));
+  return res.text();
+}
+
 export interface ParsedFiles {
   records: YearRecord[];
   added: number;

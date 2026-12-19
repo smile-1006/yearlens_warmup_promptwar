@@ -9,9 +9,16 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
-import { useStore, getSampleCsvUrl, SAMPLE_CSV_FILENAME } from '../store/store';
+import { useStore } from '../store/store';
 import { Card, Button, Badge, Modal } from '../components/ui';
-import { parseCsv, exportRecordsCsv, MAX_CSV_BYTES } from '../lib/csv';
+import {
+  parseCsv,
+  exportRecordsCsv,
+  MAX_CSV_BYTES,
+  SAMPLE_CSV_FILENAME,
+  getSampleCsvUrl,
+  fetchSampleCsvText,
+} from '../lib/csv';
 import { parseJournal, parseIcs } from '../lib/files';
 import { monthLabel } from '../lib/dates';
 import { useToast } from '../components/toast';
@@ -152,9 +159,7 @@ export default function DataPage() {
 
   const loadSample = async () => {
     try {
-      const res = await fetch(getSampleCsvUrl());
-      if (!res.ok) throw new Error(String(res.status));
-      const text = await res.text();
+      const text = await fetchSampleCsvText();
       await ingest(new File([text], SAMPLE_CSV_FILENAME, { type: 'text/csv' }));
     } catch {
       push('error', 'Could not load the sample file.');
