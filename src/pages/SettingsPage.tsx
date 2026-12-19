@@ -8,8 +8,11 @@ import {
   setClaudeKey,
   getClaudeModel,
   setClaudeModel,
+  loadJSON,
+  saveJSON,
 } from '../lib/storage';
-import { callClaude } from '../lib/claude';
+import { getNeverShareTerms } from '../lib/piiFilter';
+import { callClaude, isAiConfigured } from '../lib/claude';
 
 const STEPS = [
   'Create a free account at emailjs.com.',
@@ -24,6 +27,8 @@ export default function SettingsPage() {
   const { push } = useToast();
   const [key, setKey] = useState(() => getClaudeKey());
   const [model, setModel] = useState(() => getClaudeModel());
+  const [allowPrivateAI, setAllowPrivateAI] = useState(() => loadJSON<boolean>('allowPrivateAI', false));
+  const [neverShareInput, setNeverShareInput] = useState(() => getNeverShareTerms().join(', '));
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
   const [showSteps, setShowSteps] = useState(false);
@@ -39,8 +44,26 @@ export default function SettingsPage() {
     setClaudeModel(v);
   };
 
+  const toggleAllowPrivateAI = () => {
+    const next = !allowPrivateAI;
+    setAllowPrivateAI(next);
+    saveJSON('allowPrivateAI', next);
+  };
+
+  const saveNeverShare = (raw: string) => {
+    setNeverShareInput(raw);
+    const terms = raw
+      .split(',')
+      .map((t) => t.trim().slice(0, 40))
+      .filter(Boolean)
+      .slice(0, 50);
+    saveJSON('neverShare', terms);
+  };
+
+  const proxyOn = isAiConfigured() && !key.trim();
+
   const test = async () => {
-    if (!key.trim()) {
+    if (!isAiConfigured() && !key.trim()) {
       setTestResult('Enter a key first.');
       return;
     }
@@ -48,7 +71,7 @@ export default function SettingsPage() {
     setTestResult(null);
     try {
       await callClaude({ key, model }, 'Reply with exactly: ok', 'Test', 16);
-      setTestResult('Connection works. Claude is ready.');
+      setTestResult('Connection works. Gemini is ready.');
     } catch (e) {
       setTestResult(e instanceof Error ? e.message : 'Connection failed.');
     } finally {
@@ -88,7 +111,7 @@ export default function SettingsPage() {
         <div className="flex flex-col gap-4">
           <div>
             <label htmlFor="apikey" className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-200">
-              Anthropic API key
+              Google Gemini API key
             </label>
             <input
               id="apikey"
@@ -96,9 +119,19 @@ export default function SettingsPage() {
               autoComplete="off"
               value={key}
               onChange={(e) => saveKey(e.target.value)}
-              placeholder="sk-ant-…"
+              placeholder="AIza…"
               className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-700"
             />
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              <a
+                href="https://aistudio.google.com/apikey"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-primary-700 dark:hover:text-primary-300"
+              >
+                Get a free key at Google AI Studio
+              </a>
+            </p>
           </div>
           <div>
             <label htmlFor="model" className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-200">
@@ -113,7 +146,7 @@ export default function SettingsPage() {
             />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={test} disabled={testing || !key.trim()}>
+            <Button onClick={test} disabled={testing || (!proxyOn && !key.trim())}>
               {testing ? 'Testing…' : 'Test connection'}
             </Button>
             {testResult && (
@@ -123,6 +156,40 @@ export default function SettingsPage() {
           <p className="text-xs text-stone-600 dark:text-stone-400">
             Without a key, every feature uses the built-in Local engine offline with zero external calls.
           </p>
+
+          <div className="mt-2 border-t border-stone-200 pt-4 dark:border-stone-700">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={allowPrivateAI}
+                onChange={toggleAllowPrivateAI}
+                className="mt-1 h-4 w-4 rounded border-stone-300 text-primary-600 focus:ring-primary-500"
+              />
+              <span className="text-sm text-stone-800 dark:text-stone-100">
+                <strong>Include private rows in AI analysis</strong>
+                <span className="block text-xs text-amber-700 dark:text-amber-300">
+                  Off by default. Turning this on sends private-flagged rows (still PII-masked) to Gemini. Stories always exclude private rows.
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div>
+            <label htmlFor="never-share" className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-200">
+              Never share these words
+            </label>
+            <input
+              id="never-share"
+              type="text"
+              value={neverShareInput}
+              onChange={(e) => saveNeverShare(e.target.value)}
+              placeholder="e.g. Acme, Bengaluru, Priya"
+              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-700"
+            />
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+              Comma-separated names, places, or employers (up to 50). Masked as [PRIVATE] unless you ask about them directly.
+            </p>
+          </div>
         </div>
       </Card>
 

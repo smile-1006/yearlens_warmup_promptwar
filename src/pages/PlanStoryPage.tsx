@@ -19,8 +19,9 @@ import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
 import { localInsights, localPlan, localStory } from '../lib/localEngine';
 import { MetaDatasetView } from '../components/CsvDashboardExtras';
-import { claudePlan, claudeStory } from '../lib/claude';
-import { getClaudeKey, getClaudeModel } from '../lib/storage';
+import { claudePlan, claudeStory, isAiConfigured } from '../lib/claude';
+import { getClaudeKey, getClaudeModel, loadJSON, saveJSON } from '../lib/storage';
+import { maskPII, getNeverShareTerms } from '../lib/piiFilter';
 import { leakGuard, filterEvidenceIds } from '../lib/privacy';
 import { encodeStory } from '../lib/share';
 import { EvidenceChip, useRecordDrawer } from '../components/RecordDrawer';
@@ -67,6 +68,9 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
   const [tone, setTone] = useState<Tone>('warm');
   const [storyLoading, setStoryLoading] = useState(false);
   const [blocked, setBlocked] = useState<string | null>(null);
+  const [showMaskInput, setShowMaskInput] = useState(false);
+  const [maskWord, setMaskWord] = useState('');
+  const [maskVersion, setMaskVersion] = useState(0);
   const [currentStory, setCurrentStory] = useState<StoryResult | null>(() => {
     if (stories.length > 0) return stories[0];
     return null;
@@ -96,16 +100,15 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
   const buildPlan = async () => {
     setPlanLoading(true);
     try {
-      const key = getClaudeKey();
-      if (key) {
+      if (isAiConfigured()) {
         try {
-          const base = await claudePlan({ key, model: getClaudeModel() }, privacyMode === 'shareable' ? visibleRecords : records, corrections);
+          const base = await claudePlan({ key: getClaudeKey(), model: getClaudeModel() }, privacyMode === 'shareable' ? visibleRecords : records, corrections);
           const fallback = localPlan(records, corrections, activeInsights);
           setPlan({ ...base, stopStartContinue: fallback.stopStartContinue });
-          push('success', 'Plan rebuilt with Claude.');
+          push('success', 'Plan rebuilt with Gemini.');
           return;
         } catch {
-          push('info', 'Claude call failed — using the Local engine.');
+          push('info', 'Gemini call failed — using the Local engine.');
         }
       }
       setPlan(localPlan(records, corrections, activeInsights));
@@ -122,12 +125,11 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     setBlocked(null);
     try {
       let story: StoryResult;
-      const key = getClaudeKey();
-      if (key) {
+      if (isAiConfigured()) {
         try {
-          story = await claudeStory({ key, model: getClaudeModel() }, records, tone);
+          story = await claudeStory({ key: getClaudeKey(), model: getClaudeModel() }, records, tone);
         } catch {
-          push('info', 'Claude call failed — using the Local engine.');
+          push('info', 'Gemini call failed — using the Local engine.');
           story = localStory(publicRecordsList, tone, privateCount);
         }
       } else {
@@ -229,6 +231,30 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     );
   }
 
+  const maskedPreview = useMemo(() => {
+    if (!activeStory) return null;
+    void maskVersion;
+    return maskPII(activeStory.body);
+  }, [activeStory, maskVersion]);
+
+  const maskedDetailCount = useMemo(
+    () => (maskedPreview ? maskedPreview.masked.reduce((sum, m) => sum + m.count, 0) : 0),
+    [maskedPreview]
+  );
+
+  const addMaskedWord = () => {
+    const w = maskWord.trim().slice(0, 40);
+    if (!w) return;
+    const existing = getNeverShareTerms();
+    if (!existing.some((t) => t.toLowerCase() === w.toLowerCase())) {
+      saveJSON('neverShare', [...existing, w].slice(0, 50));
+    }
+    setMaskWord('');
+    setShowMaskInput(false);
+    setMaskVersion((v) => v + 1);
+    push('success', `Added "${w}" to Never share list.`);
+  };
+
   if (activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary') {
     return (
       <MetaDatasetView
@@ -291,7 +317,7 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
             <div className="flex flex-wrap items-center gap-2">
               {activePlan && (
                 <Badge tone={activePlan.engine === 'claude' ? 'green' : 'neutral'}>
-                  {activePlan.engine === 'claude' ? 'Claude' : 'Local engine'}
+                  {activePlan.engine === 'claude' ? 'Gemini' : 'Local engine'}
                 </Badge>
               )}
               <Button onClick={buildPlan} disabled={planLoading}>
@@ -445,11 +471,49 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
                 </Card>
               )}
 
-              {activeStory && !blocked && (
+              {activeStory && !blocked && maskedPreview && (
                 <Card>
+                  <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-800 dark:bg-emerald-900/20">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-emerald-900 dark:text-emerald-200">
+                          Privacy Preview
+                        </p>
+                        <p className="text-xs text-emerald-800 dark:text-emerald-300" aria-live="polite">
+                          {privateCount} private row{privateCount === 1 ? '' : 's'} excluded, {maskedDetailCount} detail{maskedDetailCount === 1 ? '' : 's'} masked
+                        </p>
+                      </div>
+                      <Button variant="outline" onClick={() => setShowMaskInput((s) => !s)}>
+                        Mask another word
+                      </Button>
+                    </div>
+                    {showMaskInput && (
+                      <div className="mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          value={maskWord}
+                          onChange={(e) => setMaskWord(e.target.value)}
+                          placeholder="Word to mask (e.g. Acme)"
+                          className="flex-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs dark:border-stone-600 dark:bg-stone-800"
+                        />
+                        <Button onClick={addMaskedWord}>Save</Button>
+                      </div>
+                    )}
+                  </div>
                   <h3 className="font-display text-xl font-bold text-stone-900 dark:text-stone-50">{activeStory.title}</h3>
                   <p className="mt-3 whitespace-pre-wrap text-[15px] leading-relaxed text-stone-700 dark:text-stone-200">
-                    {activeStory.body}
+                    {maskedPreview.text.split(/(\[(?:EMAIL|PHONE|UPI|PAN|AADHAAR|ACCOUNT|PRIVATE)\])/g).map((part, idx) =>
+                      /^\[(?:EMAIL|PHONE|UPI|PAN|AADHAAR|ACCOUNT|PRIVATE)\]$/.test(part) ? (
+                        <mark
+                          key={idx}
+                          className="rounded bg-amber-200 px-1 font-mono text-xs font-semibold text-amber-950 dark:bg-amber-800 dark:text-amber-100"
+                        >
+                          {part}
+                        </mark>
+                      ) : (
+                        part
+                      )
+                    )}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button variant="outline" onClick={shareStoryLink}>

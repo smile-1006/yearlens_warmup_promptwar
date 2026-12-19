@@ -40,7 +40,8 @@ npm run test:coverage # run tests with v8 text + HTML coverage report
 
 ## Security Notes
 
-- Optional Anthropic API keys are stored in `sessionStorage` only (cleared when the browser tab closes).
+- Authentication is client-side demo auth (OTP is generated and checked in the browser). It is not a substitute for server-side auth.
+- Optional Google Gemini API keys are stored in `sessionStorage` only (cleared when the browser tab closes), or handled server-side via `/api/gemini` when `VITE_USE_PROXY=true`.
 - CSV exports neutralize formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
 - HTML story exports escape all HTML metacharacters and include a strict Content Security Policy.
 - Shared story links validate JSON shape and enforce compressed/decompressed size limits.

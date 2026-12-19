@@ -18,6 +18,8 @@ import {
   buildMappingInsights,
   buildDictionaryInsights,
 } from '../lib/localEngine';
+import { claudeChat, isAiConfigured } from '../lib/claude';
+import { getClaudeKey, getClaudeModel } from '../lib/storage';
 import { matchNarration } from '../lib/csv';
 import type {
   CsvDataset,
@@ -404,21 +406,43 @@ export function CsvQaPanel({
   const suggestions = useMemo(() => getDatasetSuggestions(dataset, records), [dataset, records]);
 
   const [q, setQ] = useState('');
+  const [busy, setBusy] = useState(false);
   const [qaHistory, setQaHistory] = useState<{ q: string; a: string; evidence: string[] }[]>([]);
 
-  const ask = (prompt: string) => {
+  const ask = async (prompt: string) => {
     const trimmed = prompt.trim();
-    if (!trimmed) return;
+    if (!trimmed || busy) return;
     setQ('');
-    const res = answerDatasetQuestion(
-      trimmed,
-      dataset,
-      records,
-      corrections,
-      mappingRules,
-      dictionaryEntries
-    );
-    setQaHistory((prev) => [...prev, { q: trimmed, a: res.text, evidence: res.evidence }]);
+    setBusy(true);
+    try {
+      const isMeta = dataset.kind === 'mapping' || dataset.kind === 'dictionary';
+      if (!isMeta && isAiConfigured()) {
+        try {
+          const res = await claudeChat(
+            { key: getClaudeKey(), model: getClaudeModel() },
+            records,
+            corrections,
+            [],
+            trimmed
+          );
+          setQaHistory((prev) => [...prev, { q: trimmed, a: res.text, evidence: res.evidence }]);
+          return;
+        } catch {
+          // Fall back to local engine
+        }
+      }
+      const res = answerDatasetQuestion(
+        trimmed,
+        dataset,
+        records,
+        corrections,
+        mappingRules,
+        dictionaryEntries
+      );
+      setQaHistory((prev) => [...prev, { q: trimmed, a: res.text, evidence: res.evidence }]);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -468,9 +492,9 @@ export function CsvQaPanel({
           placeholder={`Ask a question about ${dataset.filename}…`}
           className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 outline-none focus:border-primary-500 dark:border-stone-600 dark:bg-stone-900 dark:text-stone-100"
         />
-        <Button type="submit">
+        <Button type="submit" disabled={busy}>
           <Send size={14} aria-hidden="true" />
-          Ask
+          {busy ? 'Thinking…' : 'Ask'}
         </Button>
       </form>
 

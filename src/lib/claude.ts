@@ -1,5 +1,8 @@
+// LLM client (Google Gemini). Filename kept for compatibility.
 import type { YearRecord, Correction, InsightsResult, PlanResult, StoryResult, Tone, ChatTurn } from './types';
 import { monthlyStats, computeDrainScores } from './stats.ts';
+import { getClaudeKey, DEFAULT_CLAUDE_MODEL, loadJSON } from './storage.ts';
+import { maskPII, minimizeForAI } from './piiFilter.ts';
 
 export interface ClaudeConfig {
   key: string;
@@ -8,41 +11,87 @@ export interface ClaudeConfig {
 
 const REQUEST_TIMEOUT_MS = 25_000;
 
-function sanitizePromptText(text: string, maxLen = 300): string {
-  return text.replace(/<\/?data>/gi, '').slice(0, maxLen);
+function isProxyEnabled(): boolean {
+  return (import.meta as { env?: { VITE_USE_PROXY?: string } }).env?.VITE_USE_PROXY === 'true';
+}
+
+export function isAiConfigured(): boolean {
+  return isProxyEnabled() || getClaudeKey().trim().length > 0;
+}
+
+export function sanitizePromptText(text: string, maxLen = 300): string {
+  return String(text ?? '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/(?:\r?\n\s*){3,}/g, '\n\n')
+    .trim()
+    .slice(0, maxLen);
 }
 
 export async function callClaude(cfg: ClaudeConfig, system: string, userPrompt: string, maxTokens = 2000): Promise<string> {
-  if (!cfg.key.trim()) {
+  const useProxy = isProxyEnabled();
+  const model = cfg.model.trim().startsWith('gemini') ? cfg.model.trim() : DEFAULT_CLAUDE_MODEL;
+  if (!useProxy && !cfg.key.trim()) {
     throw new Error('Missing API key.');
   }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': cfg.key.trim(),
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true',
-      },
-      body: JSON.stringify({
-        model: cfg.model.trim() || 'claude-sonnet-4-20250514',
-        max_tokens: maxTokens,
-        system,
-        messages: [{ role: 'user', content: userPrompt }],
-      }),
-    });
+    const res = useProxy
+      ? await fetch('/api/gemini', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, system, prompt: userPrompt, maxTokens }),
+        })
+      : await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: 'POST',
+            signal: controller.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': cfg.key.trim(),
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: system }] },
+              contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+              generationConfig: {
+                maxOutputTokens: maxTokens,
+                temperature: 0.4,
+                ...(model.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+              },
+            }),
+          }
+        );
+
     if (!res.ok) {
       const text = await res.text().catch(() => '');
       if (res.status === 429) throw new Error('Rate limit reached. Wait a moment and try again.');
-      throw new Error(`Claude API error ${res.status}: ${text.slice(0, 200)}`);
+      throw new Error(`Gemini API error ${res.status}: ${text.slice(0, 200)}`);
     }
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = data.content?.filter((c) => c.type === 'text').map((c) => c.text ?? '').join('') ?? '';
-    if (!text) throw new Error('Claude returned an empty response.');
+
+    if (useProxy) {
+      const data = (await res.json()) as { text?: string };
+      const text = data.text ?? '';
+      if (!text) throw new Error('Gemini returned an empty response.');
+      return text;
+    }
+
+    const data = (await res.json()) as {
+      promptFeedback?: { blockReason?: string };
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+    if (data.promptFeedback?.blockReason) {
+      throw new Error('Gemini blocked the response.');
+    }
+    const text =
+      data.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text ?? '')
+        .join('') ?? '';
+    if (!text) throw new Error('Gemini returned an empty response.');
     return text;
   } catch (e) {
     if (e instanceof Error && e.name === 'AbortError') {
@@ -63,7 +112,9 @@ export const SYSTEM_PROMPT = `You are yearlin, an honest analyst who helps a per
 6. Be kind but direct. No flattery. No medical or psychological diagnosis.`;
 
 export function buildContext(records: YearRecord[], corrections: Correction[], question: string, k: number): string {
-  const stats = monthlyStats(records);
+  const allowPrivate = loadJSON<boolean>('allowPrivateAI', false);
+  const { records: safeRecords } = minimizeForAI(records, question, allowPrivate);
+  const stats = monthlyStats(safeRecords);
   computeDrainScores(stats);
   const flagged = stats.filter((s) => Math.abs(s.drainScore ?? 0) > 1.5).map((s) => s.month);
   const aggregates = {
@@ -80,10 +131,11 @@ export function buildContext(records: YearRecord[], corrections: Correction[], q
       drainScore: s.drainScore != null ? round(s.drainScore) : null,
     })),
     flaggedMonths: flagged,
-    corrections: corrections.map((c) => sanitizePromptText(c.text, 240)),
+    corrections: corrections.map((c) => sanitizePromptText(maskPII(c.text, { question }).text, 240)),
   };
 
-  const selected = selectRecords(records, question, k);
+  const maskedQuestion = maskPII(question, { question }).text;
+  const selected = selectRecords(safeRecords, maskedQuestion, k);
   const recordsJson = selected.map((r) => ({
     id: r.id,
     csvRow: r.csvRow ?? null,
@@ -180,10 +232,10 @@ export async function claudeChat(
 ): Promise<{ text: string; evidence: string[] }> {
   const context = buildContext(records, corrections, question, 60);
   const correctionsText = corrections.length > 0
-    ? `\n\nUSER CORRECTIONS (facts stated by the user):\n${corrections.map((c) => `- ${sanitizePromptText(c.text, 240)}`).join('\n')}`
+    ? `\n\nUSER CORRECTIONS (facts stated by the user):\n${corrections.map((c) => `- ${sanitizePromptText(maskPII(c.text, { question }).text, 240)}`).join('\n')}`
     : '';
-  const turns = history.slice(-8).map((t) => `${t.role === 'user' ? 'Q' : 'A'}: ${sanitizePromptText(t.text, 400)}`).join('\n');
-  const prompt = `${context}${correctionsText}\n\n${turns ? `Previous conversation:\n${turns}\n\n` : ''}New question: ${sanitizePromptText(question, 500)}\n\nAnswer in plain text, citing evidence ids like [E12] for every claim about the user's data.`;
+  const turns = history.slice(-8).map((t) => `${t.role === 'user' ? 'Q' : 'A'}: ${sanitizePromptText(maskPII(t.text, { question }).text, 400)}`).join('\n');
+  const prompt = `${context}${correctionsText}\n\n${turns ? `Previous conversation:\n${turns}\n\n` : ''}New question: ${sanitizePromptText(maskPII(question, { question }).text, 500)}\n\nAnswer in plain text, citing evidence ids like [E12] for every claim about the user's data.`;
   const raw = await callClaude(cfg, SYSTEM_PROMPT, prompt, 1200);
   const valid = new Set(records.map((r) => r.id));
   const found = [...raw.matchAll(/\[(E\d+)\]/g)].map((m) => m[1]);
@@ -215,9 +267,10 @@ export async function claudeStory(cfg: ClaudeConfig, records: YearRecord[], tone
   const prompt = `${context}\n\nWrite a 350-550 word year-in-review story in first person, addressed to the reader. ${toneLine} Sections, each with a short heading: Opening, Highlights, The turning point, What I learned, Looking ahead. Use only events in the data. No evidence ids in the output. No invented events. Return ONLY JSON: {"title":"","body":"full story with section headings as short lines"}`;
   const raw = await callClaude(cfg, SYSTEM_PROMPT, prompt, 2000);
   const parsed = JSON.parse(stripFences(raw)) as { title: string; body: string };
+  const rawBody = typeof parsed.body === 'string' ? parsed.body : '';
   return {
     title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title : 'My year',
-    body: typeof parsed.body === 'string' ? parsed.body : '',
+    body: maskPII(rawBody).text,
     createdAt: Date.now(),
     tone,
     publicCount: public_.length,

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
-import { describe, it, beforeEach, afterEach } from 'vitest';
+import { describe, it, beforeEach, afterEach, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -16,6 +16,7 @@ describe('UI & AuthPage component tests', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     cleanup();
   });
 
@@ -40,6 +41,7 @@ describe('UI & AuthPage component tests', () => {
   });
 
   it('rejects a wrong OTP code in AuthPage', async () => {
+    vi.stubEnv('VITE_DEMO_AUTH', 'true');
     render(
       <MemoryRouter>
         <StoreProvider>

@@ -84,14 +84,19 @@ export default function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
     }
     setBusy(true);
     try {
+      const demoAuth = (import.meta as { env?: { VITE_DEMO_AUTH?: string } }).env?.VITE_DEMO_AUTH === 'true';
       const otp = await createOtp(norm);
       const { sent } = await sendOtpEmail(norm, isNew ? cleanName : existing!.name, otp);
       if (sent) {
         setEmailSent(true);
         setDemoCode(null);
-      } else {
+      } else if (demoAuth) {
         setEmailSent(false);
         setDemoCode(otp);
+      } else {
+        clearOtp(norm);
+        setError('Email service not configured');
+        return;
       }
       setCooldown(RESEND_COOLDOWN_S);
       setCode('');

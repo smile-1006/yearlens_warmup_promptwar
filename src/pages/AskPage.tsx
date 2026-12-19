@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Send, Trash2, Undo2, ShieldCheck, FileSpreadsheet } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge, Spinner, EmptyState } from '../components/ui';
@@ -8,8 +8,9 @@ import {
   getDatasetSuggestions,
   answerDatasetQuestion,
 } from '../lib/localEngine';
-import { claudeChat } from '../lib/claude';
-import { getClaudeKey, getClaudeModel } from '../lib/storage';
+import { claudeChat, isAiConfigured } from '../lib/claude';
+import { getClaudeKey, getClaudeModel, loadJSON } from '../lib/storage';
+import { minimizeForAI } from '../lib/piiFilter';
 import { filterEvidenceIds } from '../lib/privacy';
 import { EvidenceChip, useRecordDrawer } from '../components/RecordDrawer';
 import type { ChatTurn } from '../lib/types';
@@ -41,6 +42,11 @@ export default function AskPage() {
   const drawer = useRecordDrawer();
 
   const isShareable = privacyMode === 'shareable';
+  const privacySummary = useMemo(() => {
+    const allowPrivate = loadJSON<boolean>('allowPrivateAI', false);
+    const { privateDropped, maskedTotal } = minimizeForAI(visibleRecords, question, allowPrivate);
+    return { privateDropped, maskedTotal };
+  }, [visibleRecords, question]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -48,11 +54,10 @@ export default function AskPage() {
 
   const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
     const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
-    const key = getClaudeKey();
-    if (key && !isMetaDataset) {
+    if (isAiConfigured() && !isMetaDataset) {
       try {
         const { text, evidence } = await claudeChat(
-          { key, model: getClaudeModel() },
+          { key: getClaudeKey(), model: getClaudeModel() },
           visibleRecords,
           corrections,
           chatBefore,
@@ -60,7 +65,7 @@ export default function AskPage() {
         );
         return { role: 'assistant', text, evidence, engine: 'claude', ts: Date.now() };
       } catch {
-        push('info', 'Claude call failed — using the Local engine for this answer.');
+        push('info', 'Gemini call failed — using the Local engine for this answer.');
       }
     }
     const { text, evidence } = answerDatasetQuestion(
@@ -148,6 +153,11 @@ export default function AskPage() {
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
             Ask anything about {activeDataset?.filename ?? 'your year'}. Answers cite CSV row evidence when available.
           </p>
+          {!isMetaDataset && (
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400" aria-live="polite">
+              Privacy filter on: {privacySummary.privateDropped} rows excluded, {privacySummary.maskedTotal} details masked before sending to Gemini
+            </p>
+          )}
         </div>
         {isShareable && (
           <Badge tone="green">

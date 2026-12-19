@@ -23,7 +23,8 @@ import {
   Plus,
 } from 'lucide-react';
 import { useStore } from '../store/store';
-import { clearSession, getClaudeKey } from '../lib/storage';
+import { clearSession } from '../lib/storage';
+import { isAiConfigured } from '../lib/claude';
 
 const NAV = [
   { to: '/', label: 'Overview', short: 'Overview', icon: LayoutDashboard },
@@ -50,7 +51,7 @@ export default function AppLayout() {
   } = useStore();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
-  const hasKey = Boolean(getClaudeKey());
+  const hasKey = isAiConfigured();
   const isShareable = privacyMode === 'shareable';
 
   const selectCsv = (id: string) => {
@@ -347,7 +348,7 @@ export default function AppLayout() {
             }`}
           >
             <Cpu size={13} aria-hidden="true" />
-            {hasKey ? 'Claude connected' : 'Local engine'}
+            {hasKey ? 'Gemini connected' : 'Local engine'}
           </span>
         </div>
         <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-24 pt-6 focus:outline-none lg:px-8 lg:pb-12">

@@ -6,7 +6,7 @@ const CLAUDE_KEY_STORAGE = 'yearlin:anthropic_key';
 const CLAUDE_MODEL_STORAGE = 'yearlin:anthropic_model';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-4-20250514';
+export const DEFAULT_CLAUDE_MODEL = 'gemini-2.5-flash';
 
 function isValidSession(v: unknown): v is Session {
   if (!v || typeof v !== 'object') return false;
@@ -149,7 +149,9 @@ export function setClaudeKey(key: string): void {
 
 export function getClaudeModel(): string {
   try {
-    return sessionStorage.getItem(CLAUDE_MODEL_STORAGE) ?? DEFAULT_CLAUDE_MODEL;
+    const stored = sessionStorage.getItem(CLAUDE_MODEL_STORAGE);
+    if (!stored || !stored.trim().startsWith('gemini')) return DEFAULT_CLAUDE_MODEL;
+    return stored.trim();
   } catch {
     return DEFAULT_CLAUDE_MODEL;
   }

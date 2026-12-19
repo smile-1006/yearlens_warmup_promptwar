@@ -4,8 +4,9 @@ import { useStore } from '../store/store';
 import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
 import { localInsights, buildMappingInsights, buildDictionaryInsights } from '../lib/localEngine';
-import { claudeInsights } from '../lib/claude';
-import { getClaudeKey, getClaudeModel } from '../lib/storage';
+import { claudeInsights, isAiConfigured } from '../lib/claude';
+import { getClaudeKey, getClaudeModel, loadJSON } from '../lib/storage';
+import { minimizeForAI } from '../lib/piiFilter';
 import { filterEvidenceIds, countHiddenPrivate } from '../lib/privacy';
 import { useRecordDrawer } from '../components/RecordDrawer';
 import type { InsightsResult, Insight, YearRecord, PrivacyMode } from '../lib/types';
@@ -43,15 +44,14 @@ export default function InsightsPage() {
     setLoading(true);
     try {
       const sourceRecords = isShareable ? visibleRecords : records;
-      const key = getClaudeKey();
-      if (key) {
+      if (isAiConfigured()) {
         try {
-          const result = await claudeInsights({ key, model: getClaudeModel() }, sourceRecords, corrections);
+          const result = await claudeInsights({ key: getClaudeKey(), model: getClaudeModel() }, sourceRecords, corrections);
           setInsights(result);
-          push('success', 'Insights generated with Claude.');
+          push('success', 'Insights generated with Gemini.');
           return;
         } catch {
-          push('info', 'Claude call failed — falling back to the Local engine.');
+          push('info', 'Gemini call failed — falling back to the Local engine.');
         }
       }
       setInsights(localInsights({ records, corrections }));
@@ -62,6 +62,12 @@ export default function InsightsPage() {
       setLoading(false);
     }
   };
+
+  const privacySummary = useMemo(() => {
+    const allowPrivate = loadJSON<boolean>('allowPrivateAI', false);
+    const { privateDropped, maskedTotal } = minimizeForAI(records, '', allowPrivate);
+    return { privateDropped, maskedTotal };
+  }, [records]);
 
   const result: InsightsResult | null = useMemo(() => {
     if (activeDataset?.kind === 'mapping') {
@@ -103,6 +109,11 @@ export default function InsightsPage() {
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
             {result ? `${result.insights.length} insight cards` : 'Insight cards'} for {activeDataset?.filename ?? 'your data'} — each with confidence badge, key stat, limits, and evidence.
           </p>
+          {activeDataset?.kind === 'ledger' && (
+            <p className="mt-1 text-xs text-stone-500 dark:text-stone-400" aria-live="polite">
+              Privacy filter on: {privacySummary.privateDropped} rows excluded, {privacySummary.maskedTotal} details masked before sending to Gemini
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={isShareable ? 'green' : 'amber'}>
@@ -111,7 +122,7 @@ export default function InsightsPage() {
           </Badge>
           {result && (
             <Badge tone={result.engine === 'claude' ? 'green' : 'neutral'}>
-              {result.engine === 'claude' ? 'Claude' : 'Local engine'}
+              {result.engine === 'claude' ? 'Gemini' : 'Local engine'}
             </Badge>
           )}
           <Button onClick={generate} disabled={loading}>

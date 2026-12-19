@@ -1,0 +1,165 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+
+export const ALLOWED_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-pro',
+  'gemini-3.5-flash',
+] as const;
+
+const MAX_BODY_BYTES = 60 * 1024;
+const MAX_SYSTEM_CHARS = 8000;
+const RATE_LIMIT_MAX = 20;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const TIMEOUT_MS = 25_000;
+
+// Note: serverless instances do not share memory, so this in-memory rate limit is best-effort.
+const rateLimitStore = new Map<string, number[]>();
+
+export function resetRateLimitStore(): void {
+  rateLimitStore.clear();
+}
+
+function getClientIp(req: VercelRequest): string {
+  const xff = req.headers['x-forwarded-for'];
+  const first = Array.isArray(xff) ? xff[0] : xff?.split(',')[0];
+  return first?.trim() || req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(ip: string, now = Date.now()): { allowed: boolean; retryAfterSec: number } {
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (rateLimitStore.get(ip) ?? []).filter((ts) => ts > cutoff);
+  if (recent.length >= RATE_LIMIT_MAX) {
+    const oldest = recent[0];
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    rateLimitStore.set(ip, recent);
+    return { allowed: false, retryAfterSec };
+  }
+  recent.push(now);
+  rateLimitStore.set(ip, recent);
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const contentType = String(req.headers['content-type'] ?? '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return res.status(400).json({ error: 'Content-Type must be application/json' });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Server not configured' });
+  }
+
+  const contentLength = Number(req.headers['content-length'] ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+    return res.status(413).json({ error: 'Request body too large' });
+  }
+
+  let body: unknown = req.body;
+  if (typeof body === 'string') {
+    if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) {
+      return res.status(413).json({ error: 'Request body too large' });
+    }
+    try {
+      body = JSON.parse(body);
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON body' });
+    }
+  } else if (body && typeof body === 'object') {
+    if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES) {
+      return res.status(413).json({ error: 'Request body too large' });
+    }
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return res.status(400).json({ error: 'Invalid request body' });
+  }
+
+  const { model, system, prompt, maxTokens } = body as Record<string, unknown>;
+  if (
+    typeof model !== 'string' ||
+    typeof system !== 'string' ||
+    typeof prompt !== 'string' ||
+    typeof maxTokens !== 'number' ||
+    !Number.isFinite(maxTokens) ||
+    system.length > MAX_SYSTEM_CHARS
+  ) {
+    return res.status(400).json({ error: 'Invalid request parameters' });
+  }
+
+  if (!(ALLOWED_MODELS as readonly string[]).includes(model)) {
+    return res.status(400).json({ error: 'Unsupported model' });
+  }
+
+  const ip = getClientIp(req);
+  const limit = checkRateLimit(ip);
+  if (!limit.allowed) {
+    res.setHeader('Retry-After', String(limit.retryAfterSec));
+    return res.status(429).json({ error: 'Too many requests' });
+  }
+
+  const clampedMaxTokens = Math.min(2500, Math.max(16, Math.floor(maxTokens)));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+  try {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const upstream = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          maxOutputTokens: clampedMaxTokens,
+          temperature: 0.4,
+          ...(model.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
+      }),
+    });
+
+    if (upstream.status === 429) {
+      return res.status(429).json({ error: 'Upstream rate limit reached' });
+    }
+    if (!upstream.ok) {
+      return res.status(502).json({ error: 'Upstream AI request failed' });
+    }
+
+    const data = (await upstream.json()) as {
+      promptFeedback?: { blockReason?: string };
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+
+    if (data.promptFeedback?.blockReason) {
+      return res.status(502).json({ error: 'Response blocked by safety filter' });
+    }
+
+    const text =
+      data.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text ?? '')
+        .join('') ?? '';
+
+    if (!text) {
+      return res.status(502).json({ error: 'Empty response from AI provider' });
+    }
+
+    return res.status(200).json({ text });
+  } catch (e) {
+    if (e instanceof Error && e.name === 'AbortError') {
+      return res.status(504).json({ error: 'Upstream request timed out' });
+    }
+    return res.status(502).json({ error: 'Upstream AI request failed' });
+  } finally {
+    clearTimeout(timer);
+  }
+}
