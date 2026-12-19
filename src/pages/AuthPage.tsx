@@ -5,11 +5,11 @@ import { Card, Button, Badge } from '../components/ui';
 import { createOtp, verifyOtp, resendIn, otpErrorText, clearOtp, RESEND_COOLDOWN_S } from '../lib/otp';
 import { sendOtpEmail, emailConfigured } from '../lib/email';
 import { findAccount, createAccount, normalizeEmail } from '../lib/auth';
-import { setSession } from '../lib/storage';
+import { setSession as persistSession } from '../lib/storage';
 import { useStore } from '../store/store';
 
 export default function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
-  const { onDataChanged } = useStore();
+  const { setSession, onDataChanged } = useStore();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -76,9 +76,11 @@ export default function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
     }
     if (mode === 'signup') {
       const acc = createAccount(email, name);
+      persistSession({ email: acc.email, name: acc.name, userHash: acc.userHash, loginAt: Date.now() });
       setSession({ email: acc.email, name: acc.name, userHash: acc.userHash, loginAt: Date.now() });
     } else {
       const acc = findAccount(email)!;
+      persistSession({ email: acc.email, name: acc.name, userHash: acc.userHash, loginAt: Date.now() });
       setSession({ email: acc.email, name: acc.name, userHash: acc.userHash, loginAt: Date.now() });
     }
     onDataChanged();
