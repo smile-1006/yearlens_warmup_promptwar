@@ -28,6 +28,16 @@ npm test
 npm run build
 ```
 
+## How to run tests
+
+The test suite uses [Vitest](https://vitest.dev/) (with `jsdom` and Testing Library for React component tests):
+
+```bash
+npm test              # run all unit & component tests once
+npm run test:watch    # run Vitest in watch mode
+npm run test:coverage # run tests with v8 text + HTML coverage report
+```
+
 ## Security Notes
 
 - Optional Anthropic API keys are stored in `sessionStorage` only (cleared when the browser tab closes).
