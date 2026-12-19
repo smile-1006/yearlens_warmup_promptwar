@@ -133,7 +133,7 @@ export default function AppLayout() {
   );
 
   const nav = (
-    <nav className="flex flex-col gap-1" aria-label="Main navigation">
+    <nav className="flex flex-col gap-1" aria-label="Main">
       {NAV.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -222,7 +222,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-800 dark:bg-stone-900 dark:text-stone-100">
       <a
-        href="#main-content"
+        href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         Skip to main content
@@ -351,7 +351,7 @@ export default function AppLayout() {
             {hasKey ? 'Gemini connected' : 'Local engine'}
           </span>
         </div>
-        <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-24 pt-6 focus:outline-none lg:px-8 lg:pb-12">
+        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-24 pt-6 focus:outline-none lg:px-8 lg:pb-12">
           <Outlet />
         </main>
       </div>

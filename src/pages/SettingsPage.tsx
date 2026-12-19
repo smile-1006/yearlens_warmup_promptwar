@@ -12,7 +12,7 @@ import {
   saveJSON,
 } from '../lib/storage';
 import { getNeverShareTerms } from '../lib/piiFilter';
-import { callClaude, isAiConfigured } from '../lib/claude';
+import { callClaude, isAiConfigured, clearAiCache } from '../lib/claude';
 
 const STEPS = [
   'Create a free account at emailjs.com.',
@@ -48,6 +48,7 @@ export default function SettingsPage() {
     const next = !allowPrivateAI;
     setAllowPrivateAI(next);
     saveJSON('allowPrivateAI', next);
+    clearAiCache();
   };
 
   const saveNeverShare = (raw: string) => {
@@ -58,6 +59,7 @@ export default function SettingsPage() {
       .filter(Boolean)
       .slice(0, 50);
     saveJSON('neverShare', terms);
+    clearAiCache();
   };
 
   const proxyOn = isAiConfigured() && !key.trim();

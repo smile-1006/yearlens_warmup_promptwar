@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback, useDeferredValue } from 'react';
+import { useRef, useState, useMemo, useCallback, useDeferredValue, useEffect } from 'react';
 import {
   Upload,
   Download,
@@ -23,6 +23,7 @@ import {
 } from '../lib/csv';
 import { parseJournal, parseIcs } from '../lib/files';
 import { monthLabel } from '../lib/dates';
+import { SEARCH_DEBOUNCE_MS } from '../lib/constants';
 import { useToast } from '../components/toast';
 import { useRecordDrawer } from '../components/RecordDrawer';
 import type { YearRecord } from '../lib/types';
@@ -51,7 +52,13 @@ export default function DataPage() {
   const [pageSize, setPageSize] = useState<number>(0); // 0 = show all rows (all 318!)
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
-  const deferredSearch = useDeferredValue(search);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const deferredSearch = useDeferredValue(debouncedSearch);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [search]);
   const [fSource, setFSource] = useState('');
   const [fCategory, setFCategory] = useState('');
   const [fMonth, setFMonth] = useState('');

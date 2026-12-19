@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import { gradeConfidence, enforceConfidence, flagUncited } from '../src/lib/honesty.ts';
+import { claudeInsights, claudeChat, clearAiCache } from '../src/lib/claude.ts';
 import handler, { resetRateLimitStore } from '../api/gemini.ts';
 import type { YearRecord } from '../src/lib/types.ts';
 
@@ -131,5 +132,73 @@ describe('api/gemini json mode', () => {
     assert.deepEqual(payload, { text: '{"ok":true}' });
     const genCfg = sentBody.generationConfig as Record<string, unknown>;
     assert.equal(genCfg.responseMimeType, 'application/json');
+  });
+});
+
+describe('AI cache and AbortSignal cancellation', () => {
+  const origFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    clearAiCache();
+  });
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+
+  it('returns cached claudeInsights without a second fetch', async () => {
+    let fetchCount = 0;
+    globalThis.fetch = (async () => {
+      fetchCount++;
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      summary: 'Good year.',
+                      insights: [],
+                      thin_evidence: [],
+                    }),
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    }) as typeof fetch;
+
+    const records = [rec('E1', '2026-01-01')];
+    const first = await claudeInsights({ key: 'test-key', model: 'gemini-2.5-flash' }, records, []);
+    const second = await claudeInsights({ key: 'test-key', model: 'gemini-2.5-flash' }, records, []);
+    assert.equal(fetchCount, 1);
+    assert.equal(first.summary, second.summary);
+  });
+
+  it('cancels an in-flight claudeChat call when AbortSignal aborts', async () => {
+    globalThis.fetch = ((_url: string | URL | Request, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          const err = new Error('Aborted');
+          err.name = 'AbortError';
+          reject(err);
+        });
+      })) as typeof fetch;
+
+    const ac = new AbortController();
+    const p = claudeChat(
+      { key: 'test-key', model: 'gemini-2.5-flash' },
+      [rec('E1', '2026-01-01')],
+      [],
+      [],
+      'How was January?',
+      ac.signal
+    );
+    ac.abort();
+    await assert.rejects(p, (e: Error) => e.name === 'AbortError' || /timed out/i.test(e.message));
   });
 });

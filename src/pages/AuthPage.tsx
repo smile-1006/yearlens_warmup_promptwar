@@ -130,7 +130,7 @@ export default function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
         email: acc.email,
         name: acc.name,
         userHash: acc.userHash,
-        token: randomHex(24),
+        token: randomHex(32),
         loginAt: Date.now(),
       };
       persistSession(nextSession);

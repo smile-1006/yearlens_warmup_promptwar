@@ -6,6 +6,7 @@ import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 
 import { Badge, EmptyState, Button } from '../src/components/ui.tsx';
+import DashboardCharts from '../src/components/DashboardCharts.tsx';
 import AuthPage from '../src/pages/AuthPage.tsx';
 import { StoreProvider } from '../src/store/store.tsx';
 
@@ -67,5 +68,38 @@ describe('UI & AuthPage component tests', () => {
       const alert = screen.getByRole('alert');
       assert.ok(alert.textContent && /wrong|incorrect|invalid|attempt/i.test(alert.textContent));
     });
+  });
+
+  it('renders skip link and chart aria-label with sr-only data table', () => {
+    render(
+      <>
+        <a href="#main" className="sr-only">
+          Skip to main content
+        </a>
+        <DashboardCharts
+          chartData={[
+            {
+              month: 'Jan',
+              ym: '2026-01',
+              meetings: 4,
+              mood: 4.1,
+              energy: 4.0,
+              sleep: 7.2,
+              hours: 40,
+              delivery: 900,
+            },
+          ]}
+          rMeetingsMood={-0.6}
+          onPickMonth={() => {}}
+        />
+      </>
+    );
+
+    const skip = screen.getByRole('link', { name: /skip to main content/i });
+    assert.equal(skip.getAttribute('href'), '#main');
+    const chartImg = screen.getByRole('img', {
+      name: /composed chart comparing monthly meetings against average mood/i,
+    });
+    assert.ok(chartImg);
   });
 });

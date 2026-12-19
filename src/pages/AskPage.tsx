@@ -31,7 +31,6 @@ export default function AskPage() {
     categoryMappingRules,
     dataDictionary,
   } = useStore();
-  const suggestions = getDatasetSuggestions(activeDataset, visibleRecords);
   const { push } = useToast();
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -40,7 +39,18 @@ export default function AskPage() {
   const [rerunNote, setRerunNote] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
   const correctionRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const drawer = useRecordDrawer();
+  const suggestions = useMemo(
+    () => getDatasetSuggestions(activeDataset, visibleRecords),
+    [activeDataset, visibleRecords]
+  );
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   const isShareable = privacyMode === 'shareable';
   const privacySummary = useMemo(() => {
@@ -53,8 +63,7 @@ export default function AskPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chat.length, busy]);
 
-  const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
-    const disagreeAndRerun = () => {
+  const disagreeAndRerun = () => {
     correctionRef.current?.focus();
     if (correctionText.trim()) {
       saveCorrection();
@@ -65,6 +74,12 @@ export default function AskPage() {
   };
 
   const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
+
+  const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     if (isAiConfigured() && !isMetaDataset) {
       try {
         const { text, evidence } = await claudeChat(
@@ -72,10 +87,12 @@ export default function AskPage() {
           visibleRecords,
           corrections,
           chatBefore,
-          q
+          q,
+          controller.signal
         );
         return { role: 'assistant', text, evidence, engine: 'claude', ts: Date.now() };
-      } catch {
+      } catch (e) {
+        if (e instanceof Error && e.name === 'AbortError') throw e;
         push('info', 'Gemini call failed — using the Local engine for this answer.');
       }
     }
@@ -259,7 +276,7 @@ export default function AskPage() {
               aria-label="Your question"
               className="flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-700"
             />
-            <Button type="submit" disabled={busy || !question.trim()} aria-label="Send question">
+            <Button type="submit" disabled={busy || !question.trim()} aria-busy={busy} aria-label="Send question">
               <Send size={16} aria-hidden="true" />
             </Button>
             {chat.length > 0 && (

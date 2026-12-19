@@ -7,6 +7,7 @@ import { useStore } from '../store/store';
 export function RecordDrawer({ record, onClose }: { record: YearRecord | null; onClose: () => void }) {
   const { privacyMode } = useStore();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -14,7 +15,25 @@ export function RecordDrawer({ record, onClose }: { record: YearRecord | null; o
     prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -35,7 +54,10 @@ export function RecordDrawer({ record, onClose }: { record: YearRecord | null; o
       aria-labelledby="record-drawer-title"
     >
       <div className="absolute inset-0 bg-black/30" onClick={onClose} aria-hidden="true" />
-      <div className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-2xl dark:bg-stone-800">
+      <div
+        ref={panelRef}
+        className="relative z-10 h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-2xl dark:bg-stone-800"
+      >
         <div className="mb-4 flex items-start justify-between">
           <div>
             <h3 id="record-drawer-title" className="font-display text-lg font-semibold text-stone-900 dark:text-stone-50">

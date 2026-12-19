@@ -119,6 +119,7 @@ export function Button({
   'aria-label': ariaLabel,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
+  'aria-busy': ariaBusy,
 }: {
   children: ReactNode;
   onClick?: () => void;
@@ -129,6 +130,7 @@ export function Button({
   'aria-label'?: string;
   'aria-expanded'?: boolean;
   'aria-controls'?: string;
+  'aria-busy'?: boolean;
 }) {
   const variants = {
     primary: 'bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50',
@@ -144,7 +146,8 @@ export function Button({
       aria-label={ariaLabel}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${variants[variant]} ${className}`}
+      aria-busy={ariaBusy}
+      className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${variants[variant]} ${className}`}
     >
       {children}
     </button>

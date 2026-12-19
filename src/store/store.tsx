@@ -42,6 +42,7 @@ import {
 } from '../lib/csv';
 import { publicRecords as getPublicRecords, filterRecordsByPrivacy } from '../lib/privacy';
 import { localInsights, localPlan } from '../lib/localEngine';
+import { clearAiCache } from '../lib/claude';
 
 interface Store {
   session: Session | null;
@@ -249,6 +250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setActiveCsvId = useCallback(
     (id: string) => {
+      clearAiCache();
       setActiveCsvIdState(id);
       saveJSON('activeCsvId', id);
       const target = datasets.find((d) => d.id === id);
@@ -274,6 +276,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setRecords = useCallback(
     (v: YearRecord[]) => {
+      clearAiCache();
       setDatasets((prev) => {
         const next = prev.map((d) => (d.id === activeCsvId ? { ...d, records: v } : d));
         saveJSON('customDatasets', next.filter((d) => !d.bundled));
@@ -286,11 +289,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const setPrivacyMode = useCallback((m: PrivacyMode) => {
+    clearAiCache();
     setPrivacyModeState(m);
     savePrivacyMode(m);
   }, []);
 
   const togglePrivacyMode = useCallback(() => {
+    clearAiCache();
     setPrivacyModeState((prev) => {
       const next: PrivacyMode = prev === 'private' ? 'shareable' : 'private';
       savePrivacyMode(next);
@@ -299,6 +304,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setCorrections = useCallback((v: Correction[]) => {
+    clearAiCache();
     setCorrectionsState(v);
     saveJSON('corrections', v);
   }, []);
@@ -329,6 +335,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearAllData = useCallback(() => {
+    clearAiCache();
     if (session) {
       clearAllForUser(session.userHash);
       saveJSON('dataCleared', true, session.userHash);

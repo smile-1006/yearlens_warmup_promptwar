@@ -41,44 +41,51 @@ function checkRateLimit(ip: string, now = Date.now()): { allowed: boolean; retry
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const startedAt = Date.now();
+  res.setHeader('Cache-Control', 'no-store');
+  const reply = (status: number, payload: Record<string, unknown>) => {
+    console.info(`[api/gemini] status=${status} durationMs=${Date.now() - startedAt}`);
+    return res.status(status).json(payload);
+  };
+
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'Method not allowed' });
+    return reply(405, { error: 'Method not allowed' });
   }
 
   const contentType = String(req.headers['content-type'] ?? '').toLowerCase();
   if (!contentType.includes('application/json')) {
-    return res.status(400).json({ error: 'Content-Type must be application/json' });
+    return reply(400, { error: 'Content-Type must be application/json' });
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    return res.status(500).json({ error: 'Server not configured' });
+    return reply(500, { error: 'Server not configured' });
   }
 
   const contentLength = Number(req.headers['content-length'] ?? 0);
   if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
-    return res.status(413).json({ error: 'Request body too large' });
+    return reply(413, { error: 'Request body too large' });
   }
 
   let body: unknown = req.body;
   if (typeof body === 'string') {
     if (Buffer.byteLength(body, 'utf8') > MAX_BODY_BYTES) {
-      return res.status(413).json({ error: 'Request body too large' });
+      return reply(413, { error: 'Request body too large' });
     }
     try {
       body = JSON.parse(body);
     } catch {
-      return res.status(400).json({ error: 'Invalid JSON body' });
+      return reply(400, { error: 'Invalid JSON body' });
     }
   } else if (body && typeof body === 'object') {
     if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES) {
-      return res.status(413).json({ error: 'Request body too large' });
+      return reply(413, { error: 'Request body too large' });
     }
   }
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return res.status(400).json({ error: 'Invalid request body' });
+    return reply(400, { error: 'Invalid request body' });
   }
 
   const { model, system, prompt, maxTokens, json } = body as Record<string, unknown>;
@@ -91,18 +98,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     (json !== undefined && typeof json !== 'boolean') ||
     system.length > MAX_SYSTEM_CHARS
   ) {
-    return res.status(400).json({ error: 'Invalid request parameters' });
+    return reply(400, { error: 'Invalid request parameters' });
   }
 
   if (!(ALLOWED_MODELS as readonly string[]).includes(model)) {
-    return res.status(400).json({ error: 'Unsupported model' });
+    return reply(400, { error: 'Unsupported model' });
   }
 
   const ip = getClientIp(req);
   const limit = checkRateLimit(ip);
   if (!limit.allowed) {
     res.setHeader('Retry-After', String(limit.retryAfterSec));
-    return res.status(429).json({ error: 'Too many requests' });
+    return reply(429, { error: 'Too many requests' });
   }
 
   const clampedMaxTokens = Math.min(2500, Math.max(16, Math.floor(maxTokens)));
@@ -131,10 +138,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
 
     if (upstream.status === 429) {
-      return res.status(429).json({ error: 'Upstream rate limit reached' });
+      return reply(429, { error: 'Upstream rate limit reached' });
     }
     if (!upstream.ok) {
-      return res.status(502).json({ error: 'Upstream AI request failed' });
+      return reply(502, { error: 'Upstream AI request failed' });
     }
 
     const data = (await upstream.json()) as {
@@ -143,7 +150,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     };
 
     if (data.promptFeedback?.blockReason) {
-      return res.status(502).json({ error: 'Response blocked by safety filter' });
+      return reply(502, { error: 'Response blocked by safety filter' });
     }
 
     const text =
@@ -152,15 +159,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .join('') ?? '';
 
     if (!text) {
-      return res.status(502).json({ error: 'Empty response from AI provider' });
+      return reply(502, { error: 'Empty response from AI provider' });
     }
 
-    return res.status(200).json({ text });
+    return reply(200, { text });
   } catch (e) {
     if (e instanceof Error && e.name === 'AbortError') {
-      return res.status(504).json({ error: 'Upstream request timed out' });
+      return reply(504, { error: 'Upstream request timed out' });
     }
-    return res.status(502).json({ error: 'Upstream AI request failed' });
+    return reply(502, { error: 'Upstream AI request failed' });
   } finally {
     clearTimeout(timer);
   }
