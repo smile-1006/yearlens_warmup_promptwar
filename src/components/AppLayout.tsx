@@ -45,6 +45,7 @@ export default function AppLayout() {
     records,
     datasets,
     activeCsvId,
+    activeDataset,
     setActiveCsvId,
   } = useStore();
   const navigate = useNavigate();
@@ -55,7 +56,6 @@ export default function AppLayout() {
   const selectCsv = (id: string) => {
     setActiveCsvId(id);
     setMenuOpen(false);
-    navigate('/');
   };
 
   const logout = () => {
@@ -325,7 +325,17 @@ export default function AppLayout() {
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
                 <Lock size={13} aria-hidden="true" />
-                Private view — all {records.length} rows visible
+                {activeDataset?.kind === 'mapping'
+                  ? `Mapping rules — ${activeDataset.mappingRules?.length ?? 0} rules`
+                  : activeDataset?.kind === 'dictionary'
+                  ? `Data dictionary — ${activeDataset.dictionaryEntries?.length ?? 0} columns`
+                  : `Private view — all ${records.length} rows visible`}
+              </span>
+            )}
+            {activeDataset && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-100 px-2.5 py-1 font-mono text-[11px] font-semibold text-primary-800 dark:bg-primary-900/50 dark:text-primary-200">
+                <FileSpreadsheet size={12} aria-hidden="true" />
+                {activeDataset.filename}
               </span>
             )}
           </div>

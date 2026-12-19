@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react';
-import { RefreshCw, AlertTriangle, ChevronDown, ChevronUp, ShieldCheck, Lock } from 'lucide-react';
+import { RefreshCw, AlertTriangle, ChevronDown, ChevronUp, ShieldCheck, Lock, FileSpreadsheet } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
-import { localInsights } from '../lib/localEngine';
+import { localInsights, buildMappingInsights, buildDictionaryInsights } from '../lib/localEngine';
 import { claudeInsights } from '../lib/claude';
 import { getClaudeKey, getClaudeModel } from '../lib/storage';
 import { filterEvidenceIds, countHiddenPrivate } from '../lib/privacy';
@@ -29,6 +29,9 @@ export default function InsightsPage() {
     setInsights,
     recordById,
     privacyMode,
+    activeDataset,
+    categoryMappingRules,
+    dataDictionary,
   } = useStore();
   const { push } = useToast();
   const [loading, setLoading] = useState(false);
@@ -61,12 +64,18 @@ export default function InsightsPage() {
   };
 
   const result: InsightsResult | null = useMemo(() => {
+    if (activeDataset?.kind === 'mapping') {
+      return buildMappingInsights(categoryMappingRules, activeDataset.filename);
+    }
+    if (activeDataset?.kind === 'dictionary') {
+      return buildDictionaryInsights(dataDictionary, activeDataset.filename);
+    }
     if (insights) return insights;
     if (records.length > 0) return localInsights({ records, corrections });
     return null;
-  }, [insights, records, corrections]);
+  }, [activeDataset, categoryMappingRules, dataDictionary, insights, records, corrections]);
 
-  if (records.length === 0) {
+  if (!result && records.length === 0) {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="font-display text-2xl font-bold">Insights</h1>
@@ -82,9 +91,17 @@ export default function InsightsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Insights</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Insights</h1>
+            {activeDataset && (
+              <Badge tone="blue">
+                <FileSpreadsheet size={12} aria-hidden="true" />
+                {activeDataset.filename}
+              </Badge>
+            )}
+          </div>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
-            {result ? `${result.insights.length} insight cards` : 'Up to 6 insight cards'} — each with a confidence badge, key stat, limits, and expandable CSV row evidence.
+            {result ? `${result.insights.length} insight cards` : 'Insight cards'} for {activeDataset?.filename ?? 'your data'} — each with confidence badge, key stat, limits, and evidence.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

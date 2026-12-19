@@ -8,9 +8,11 @@ import {
   FileText,
   Search,
   ShieldCheck,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge, Modal } from '../components/ui';
+import { MappingDashboardView, DictionaryDashboardView } from '../components/CsvDashboardExtras';
 import {
   parseCsv,
   exportRecordsCsv,
@@ -40,6 +42,8 @@ export default function DataPage() {
     setRecords,
     addCsvDataset,
     categoryMappingRules,
+    dataDictionary,
+    activeDataset,
   } = useStore();
   const { push } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -250,10 +254,44 @@ export default function DataPage() {
     push('success', 'Entry updated.');
   };
 
+  if (activeDataset?.kind === 'mapping') {
+    return (
+      <div className="flex flex-col gap-6">
+        <Header filename={activeDataset.filename} />
+        <UploadBox
+          dragging={dragging}
+          setDragging={setDragging}
+          onFiles={(filesList) => filesList.forEach(ingest)}
+          inputRef={inputRef}
+          onLoadSample={loadSample}
+          compact
+        />
+        <MappingDashboardView rules={categoryMappingRules} dataset={activeDataset} />
+      </div>
+    );
+  }
+
+  if (activeDataset?.kind === 'dictionary') {
+    return (
+      <div className="flex flex-col gap-6">
+        <Header filename={activeDataset.filename} />
+        <UploadBox
+          dragging={dragging}
+          setDragging={setDragging}
+          onFiles={(filesList) => filesList.forEach(ingest)}
+          inputRef={inputRef}
+          onLoadSample={loadSample}
+          compact
+        />
+        <DictionaryDashboardView entries={dataDictionary} dataset={activeDataset} />
+      </div>
+    );
+  }
+
   if (records.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        <Header />
+        <Header filename={activeDataset?.filename} />
         <UploadBox
           dragging={dragging}
           setDragging={setDragging}
@@ -267,7 +305,7 @@ export default function DataPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Header />
+      <Header filename={activeDataset?.filename} />
 
       {isShareable && (
         <div
@@ -577,10 +615,18 @@ export default function DataPage() {
   );
 }
 
-function Header() {
+function Header({ filename }: { filename?: string }) {
   return (
     <div>
-      <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Data Ledger</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Data Ledger</h1>
+        {filename && (
+          <Badge tone="blue">
+            <FileSpreadsheet size={12} aria-hidden="true" />
+            {filename}
+          </Badge>
+        )}
+      </div>
       <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
         Inspect, search, and filter all rows by source. Toggle Private / Shareable in the sidebar to hide sensitive rows everywhere.
       </p>

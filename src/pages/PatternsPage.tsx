@@ -16,9 +16,10 @@ import {
   Legend,
   Cell,
 } from 'recharts';
-import { ShieldCheck, Lock } from 'lucide-react';
+import { ShieldCheck, Lock, FileSpreadsheet } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Badge, EmptyState } from '../components/ui';
+import { MappingDashboardView, DictionaryDashboardView } from '../components/CsvDashboardExtras';
 import {
   monthlyStats,
   categorySpend,
@@ -30,7 +31,15 @@ import { monthLabel } from '../lib/dates';
 import { useRecordDrawer } from '../components/RecordDrawer';
 
 export default function PatternsPage() {
-  const { visibleRecords, privacyMode, privateCount, recordById } = useStore();
+  const {
+    visibleRecords,
+    privacyMode,
+    privateCount,
+    recordById,
+    activeDataset,
+    categoryMappingRules,
+    dataDictionary,
+  } = useStore();
   const drawer = useRecordDrawer();
   const isShareable = privacyMode === 'shareable';
 
@@ -74,6 +83,36 @@ export default function PatternsPage() {
   const totalSpend = useMemo(() => spendCats.reduce((a, c) => a + c.spend, 0), [spendCats]);
   const totalProjHours = useMemo(() => projHours.reduce((a, p) => a + p.hours, 0), [projHours]);
 
+  if (activeDataset?.kind === 'mapping') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Patterns</h1>
+          <Badge tone="blue">
+            <FileSpreadsheet size={12} aria-hidden="true" />
+            {activeDataset.filename}
+          </Badge>
+        </div>
+        <MappingDashboardView rules={categoryMappingRules} dataset={activeDataset} />
+      </div>
+    );
+  }
+
+  if (activeDataset?.kind === 'dictionary') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Patterns</h1>
+          <Badge tone="blue">
+            <FileSpreadsheet size={12} aria-hidden="true" />
+            {activeDataset.filename}
+          </Badge>
+        </div>
+        <DictionaryDashboardView entries={dataDictionary} dataset={activeDataset} />
+      </div>
+    );
+  }
+
   if (visibleRecords.length === 0) {
     return (
       <div className="flex flex-col gap-6">
@@ -87,7 +126,15 @@ export default function PatternsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Patterns</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Patterns</h1>
+            {activeDataset && (
+              <Badge tone="blue">
+                <FileSpreadsheet size={12} aria-hidden="true" />
+                {activeDataset.filename}
+              </Badge>
+            )}
+          </div>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
             Visual correlations across sleep, mood, energy, food-delivery spend, categories, and project hours.
           </p>

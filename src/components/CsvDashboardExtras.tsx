@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { Card, Badge, Button } from './ui';
 import { EvidenceChip } from './RecordDrawer';
-import { localAnswer } from '../lib/localEngine';
+import { getDatasetSuggestions, answerDatasetQuestion } from '../lib/localEngine';
 import { matchNarration } from '../lib/csv';
 import type {
   CsvDataset,
@@ -342,37 +342,7 @@ export function CsvQaPanel({
   dictionaryEntries: DataDictionaryEntry[];
   onOpenEvidence: (r: YearRecord) => void;
 }) {
-  const suggestions = useMemo(() => {
-    if (dataset.kind === 'mapping') {
-      return [
-        'Which rules are marked as business expenses?',
-        'Which rules are excluded from spending (transfer / investment / debt)?',
-        'Which rules mark one-off income?',
-      ];
-    }
-    if (dataset.kind === 'dictionary') {
-      return [
-        'How is spending calculated from direction and amount_inr?',
-        'What is the dedupe key and join key?',
-        'Which columns drive runway and drain detection?',
-      ];
-    }
-    const hasFin = records.some((r) => r.direction || r.amount_inr != null);
-    return hasFin
-      ? [
-          'What is my savings rate and SIP total?',
-          'What is my monthly burn rate and runway?',
-          'Compare recurring vs one-off income',
-          'Did I pay any credit card interest?',
-          'Show linked events by link_id',
-        ]
-      : [
-          'Which months drained me most, and why?',
-          'How do meetings affect my mood?',
-          'What am I not noticing about my spending?',
-          'When did I sleep best and why?',
-        ];
-  }, [dataset.kind, records]);
+  const suggestions = useMemo(() => getDatasetSuggestions(dataset, records), [dataset, records]);
 
   const [q, setQ] = useState('');
   const [qaHistory, setQaHistory] = useState<{ q: string; a: string; evidence: string[] }[]>([]);
@@ -381,59 +351,14 @@ export function CsvQaPanel({
     const trimmed = prompt.trim();
     if (!trimmed) return;
     setQ('');
-    const lower = trimmed.toLowerCase();
-
-    if (dataset.kind === 'mapping') {
-      let a = '';
-      if (/business/.test(lower)) {
-        const biz = mappingRules.filter((r) => r.expense_type === 'business');
-        a = `Found ${biz.length} business rules: ${biz.map((r) => `${r.merchant_clean} (${r.category})`).join(', ')}.`;
-      } else if (/exclude|transfer|investment|saving|debt/.test(lower)) {
-        const ex = mappingRules.filter((r) =>
-          ['transfer', 'investment', 'debt'].includes(r.category.toLowerCase())
-        );
-        a = `Rules excluded from spending: ${ex.map((r) => `${r.merchant_clean} [${r.category}] — ${r.notes ?? ''}`).join('; ')}.`;
-      } else if (/one-?off|prize|grant|settlement/.test(lower)) {
-        const one = mappingRules.filter((r) => /one-off/i.test(r.notes ?? ''));
-        a = `One-off income rules: ${one.map((r) => `${r.merchant_clean} (${r.subcategory})`).join(', ')}.`;
-      } else {
-        const matches = mappingRules.filter(
-          (r) =>
-            r.merchant_clean.toLowerCase().includes(lower) ||
-            r.category.toLowerCase().includes(lower) ||
-            r.match_pattern_regex.toLowerCase().includes(lower)
-        );
-        a =
-          matches.length > 0
-            ? `Matching rules (${matches.length}): ${matches.slice(0, 6).map((r) => `${r.match_pattern_regex} → ${r.merchant_clean} (${r.category})`).join('; ')}.`
-            : `Loaded ${mappingRules.length} regex mapping rules. Try asking about business rules, excluded categories, or a merchant name.`;
-      }
-      setQaHistory((prev) => [...prev, { q: trimmed, a, evidence: [] }]);
-      return;
-    }
-
-    if (dataset.kind === 'dictionary') {
-      let a = '';
-      if (/spend|direction|amount_inr/.test(lower)) {
-        a = 'Spending = direction "expense" minus "refund" using positive amount_inr. Never count transfer, investment, loan_in, or loan_repay as spending.';
-      } else if (/dedupe|row_id|join|link_id/.test(lower)) {
-        a = 'row_id is the unique dedupe key (overlapping exports repeat rows). link_id (EVT-*) joins finance, calendar, and journal rows of the same life event.';
-      } else if (/runway|balance|drain/.test(lower)) {
-        a = 'balance_inr tracks running HDFC Savings balance for runway months. sleep_hours, mood (1-5), energy (1-5), and hours drive drain detection.';
-      } else {
-        const hits = dictionaryEntries.filter(
-          (d) => d.column.toLowerCase().includes(lower) || d.description.toLowerCase().includes(lower)
-        );
-        a =
-          hits.length > 0
-            ? hits.slice(0, 4).map((d) => `${d.column} (${d.type_or_values}): ${d.description}`).join('\n')
-            : `Schema has ${dictionaryEntries.length} documented columns. Ask about spending, row_id, link_id, balance_inr, or any column name.`;
-      }
-      setQaHistory((prev) => [...prev, { q: trimmed, a, evidence: [] }]);
-      return;
-    }
-
-    const res = localAnswer(trimmed, { records, corrections });
+    const res = answerDatasetQuestion(
+      trimmed,
+      dataset,
+      records,
+      corrections,
+      mappingRules,
+      dictionaryEntries
+    );
     setQaHistory((prev) => [...prev, { q: trimmed, a: res.text, evidence: res.evidence }]);
   };
 

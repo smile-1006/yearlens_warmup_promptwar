@@ -12,11 +12,13 @@ import {
   StopCircle,
   PlayCircle,
   RefreshCw,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
 import { localInsights, localPlan, localStory } from '../lib/localEngine';
+import { MappingDashboardView, DictionaryDashboardView } from '../components/CsvDashboardExtras';
 import { claudePlan, claudeStory } from '../lib/claude';
 import { getClaudeKey, getClaudeModel } from '../lib/storage';
 import { leakGuard, filterEvidenceIds } from '../lib/privacy';
@@ -53,6 +55,9 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     setStories,
     recordById,
     privacyMode,
+    activeDataset,
+    categoryMappingRules,
+    dataDictionary,
   } = useStore();
   const { push } = useToast();
   const drawer = useRecordDrawer();
@@ -224,6 +229,36 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     );
   }
 
+  if (activeDataset?.kind === 'mapping') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Plan &amp; Story</h1>
+          <Badge tone="blue">
+            <FileSpreadsheet size={12} aria-hidden="true" />
+            {activeDataset.filename}
+          </Badge>
+        </div>
+        <MappingDashboardView rules={categoryMappingRules} dataset={activeDataset} />
+      </div>
+    );
+  }
+
+  if (activeDataset?.kind === 'dictionary') {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Plan &amp; Story</h1>
+          <Badge tone="blue">
+            <FileSpreadsheet size={12} aria-hidden="true" />
+            {activeDataset.filename}
+          </Badge>
+        </div>
+        <DictionaryDashboardView entries={dataDictionary} dataset={activeDataset} />
+      </div>
+    );
+  }
+
   const showPlan = view === 'all' || view === 'plan';
   const showStory = view === 'all' || view === 'story';
 
@@ -231,9 +266,17 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Plan &amp; Story</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Plan &amp; Story</h1>
+            {activeDataset && (
+              <Badge tone="blue">
+                <FileSpreadsheet size={12} aria-hidden="true" />
+                {activeDataset.filename}
+              </Badge>
+            )}
+          </div>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
-            Turn your insights into a Stop / Start / Continue plan and a shareable year-in-review story.
+            Turn insights from {activeDataset?.filename ?? 'your logs'} into a Stop / Start / Continue plan and a shareable story.
           </p>
         </div>
         <div role="tablist" aria-label="Plan and Story view" className="inline-flex rounded-xl border border-stone-300 bg-white p-1 dark:border-stone-600 dark:bg-stone-800">

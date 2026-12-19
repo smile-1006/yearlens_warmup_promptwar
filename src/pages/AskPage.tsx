@@ -1,22 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
-import { Send, Trash2, Undo2, ShieldCheck } from 'lucide-react';
+import { Send, Trash2, Undo2, ShieldCheck, FileSpreadsheet } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge, Spinner, EmptyState } from '../components/ui';
 import { useToast } from '../components/toast';
-import { localAnswer, applyDrainExclusions } from '../lib/localEngine';
+import {
+  applyDrainExclusions,
+  getDatasetSuggestions,
+  answerDatasetQuestion,
+} from '../lib/localEngine';
 import { claudeChat } from '../lib/claude';
 import { getClaudeKey, getClaudeModel } from '../lib/storage';
 import { filterEvidenceIds } from '../lib/privacy';
 import { EvidenceChip, useRecordDrawer } from '../components/RecordDrawer';
 import type { ChatTurn } from '../lib/types';
-
-const SUGGESTIONS = [
-  'Which months drained me most, and why?',
-  'How do meetings affect my mood?',
-  'What am I not noticing about my spending?',
-  'When did I sleep best and why?',
-  'Where is my evidence too thin?',
-];
 
 export default function AskPage() {
   const {
@@ -30,7 +26,11 @@ export default function AskPage() {
     setChat,
     lastQuestion,
     setLastQuestion,
+    activeDataset,
+    categoryMappingRules,
+    dataDictionary,
   } = useStore();
+  const suggestions = getDatasetSuggestions(activeDataset, visibleRecords);
   const { push } = useToast();
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,8 +47,9 @@ export default function AskPage() {
   }, [chat.length, busy]);
 
   const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
+    const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
     const key = getClaudeKey();
-    if (key) {
+    if (key && !isMetaDataset) {
       try {
         const { text, evidence } = await claudeChat(
           { key, model: getClaudeModel() },
@@ -62,7 +63,14 @@ export default function AskPage() {
         push('info', 'Claude call failed — using the Local engine for this answer.');
       }
     }
-    const { text, evidence } = localAnswer(q, { records: visibleRecords, corrections });
+    const { text, evidence } = answerDatasetQuestion(
+      q,
+      activeDataset,
+      visibleRecords,
+      corrections,
+      categoryMappingRules,
+      dataDictionary
+    );
     return { role: 'assistant', text, evidence, engine: 'local', ts: Date.now() };
   };
 
@@ -111,7 +119,8 @@ export default function AskPage() {
     push('success', 'Correction saved. Re-run your last question to see the effect.');
   };
 
-  if (visibleRecords.length === 0) {
+  const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
+  if (visibleRecords.length === 0 && !isMetaDataset) {
     return (
       <div className="flex flex-col gap-6">
         <h1 className="font-display text-2xl font-bold">Ask &amp; Challenge</h1>
@@ -127,9 +136,17 @@ export default function AskPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Ask &amp; Challenge</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Ask &amp; Challenge</h1>
+            {activeDataset && (
+              <Badge tone="blue">
+                <FileSpreadsheet size={12} aria-hidden="true" />
+                {activeDataset.filename}
+              </Badge>
+            )}
+          </div>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
-            Ask anything about your year. Every answer cites CSV row evidence. Disagree? Add a correction and re-run.
+            Ask anything about {activeDataset?.filename ?? 'your year'}. Answers cite CSV row evidence when available.
           </p>
         </div>
         {isShareable && (
@@ -145,7 +162,7 @@ export default function AskPage() {
           <div className="flex-1 space-y-4 overflow-y-auto" aria-live="polite">
             {chat.length === 0 && !busy && (
               <div className="flex flex-wrap gap-2 pt-2">
-                {SUGGESTIONS.map((s) => (
+                {suggestions.map((s) => (
                   <button
                     key={s}
                     type="button"

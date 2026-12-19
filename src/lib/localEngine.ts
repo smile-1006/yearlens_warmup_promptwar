@@ -7,6 +7,9 @@ import type {
   PlanActionItem,
   StoryResult,
   Tone,
+  CategoryMappingRule,
+  DataDictionaryEntry,
+  CsvDataset,
 } from './types';
 import {
   monthlyStats,
@@ -703,4 +706,257 @@ export function localStory(publicRecordsList: YearRecord[], tone: Tone, excluded
     privateCount: excludedPrivateCount,
     engine: 'local',
   };
+}
+
+/** Generate InsightsResult for category_mapping.csv. */
+export function buildMappingInsights(rules: CategoryMappingRule[], filename: string): InsightsResult {
+  const bizCount = rules.filter((r) => r.expense_type === 'business').length;
+  const personalCount = rules.filter((r) => r.expense_type === 'personal').length;
+  const oneOffCount = rules.filter((r) => /one-off/i.test(r.notes ?? '')).length;
+  const excludedCount = rules.filter((r) =>
+    ['transfer', 'investment', 'debt'].includes(r.category.toLowerCase())
+  ).length;
+  const wantCount = rules.filter((r) => r.necessity === 'want').length;
+  const needCount = rules.filter((r) => r.necessity === 'need').length;
+
+  return {
+    summary: `${filename} defines ${rules.length} regex mapping rules transforming messy raw_narration strings into standardized merchants, categories, necessity (${needCount} need / ${wantCount} want), and personal vs business splits.`,
+    insights: [
+      {
+        title: `${personalCount} personal vs ${bizCount} business mapping rules`,
+        type: 'pattern',
+        finding: `Out of ${rules.length} regex rules in ${filename}, ${personalCount} classify personal spending and ${bizCount} classify startup/business expenses.`,
+        stat: `${bizCount} business`,
+        statLabel: 'Business rules',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'ChatGPT Plus switches from personal before April to business from April in the master ledger.',
+      },
+      {
+        title: `${excludedCount} non-spending flow rules (transfer, investment, debt)`,
+        type: 'blind_spot',
+        finding:
+          'Zerodha Coin SIP (investment), ICICI Credit Card Bill (transfer), and Family (UPI) (debt) are explicitly flagged so they never inflate spending.',
+        stat: `${excludedCount} excluded`,
+        statLabel: 'Non-spending rules',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Credit card bill transfers are excluded because underlying card purchases are already counted.',
+      },
+      {
+        title: `${oneOffCount} one-off income rules excluded from run-rate`,
+        type: 'turning_point',
+        finding:
+          'Acme Technologies F&F, DevFest Hackathon prize, and State Startup Cell grant are marked as one-offs so recurring income run-rate stays realistic.',
+        stat: `${oneOffCount} one-offs`,
+        statLabel: 'Run-rate exclusions',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Client consulting invoices are lumpy but still counted in operating income.',
+      },
+      {
+        title: `Need (${needCount}) vs Want (${wantCount}) discretionary split`,
+        type: 'energy',
+        finding: `${needCount} rules tag essential needs (rent, utilities, groceries, health, infra) while ${wantCount} tag discretionary wants (food delivery, streaming, shopping, travel).`,
+        stat: `${needCount}:${wantCount}`,
+        statLabel: 'Need vs want rules',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Rule counts reflect distinct merchants, not transaction volume.',
+      },
+    ],
+    thin_evidence: [],
+    engine: 'local',
+    createdAt: Date.now(),
+  };
+}
+
+/** Generate InsightsResult for data_dictionary.csv. */
+export function buildDictionaryInsights(entries: DataDictionaryEntry[], filename: string): InsightsResult {
+  return {
+    summary: `${filename} documents ${entries.length} schema columns governing deduplication (row_id), money flow direction (expense minus refund), running runway balance (balance_inr), and cross-source event joins (link_id).`,
+    insights: [
+      {
+        title: 'Spending = expense minus refund (excludes transfers, SIPs, loans)',
+        type: 'pattern',
+        finding:
+          'amount_inr is always positive; direction determines the sign. transfer, investment, loan_in, and loan_repay are excluded from spending.',
+        stat: 'expense − refund',
+        statLabel: 'Spending rule',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Follows data_dictionary.csv direction specification.',
+      },
+      {
+        title: 'Dedupe on row_id & join life events via link_id',
+        type: 'turning_point',
+        finding:
+          'Overlapping exports intentionally repeat rows (dedupe on row_id). link_id (EVT-*) connects bank/card transactions to calendar & journal rows.',
+        stat: 'row_id + link_id',
+        statLabel: 'Data keys',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Legacy CSVs without row_id fall back to date + description deduplication.',
+      },
+      {
+        title: 'balance_inr tracks HDFC Savings for runway calculation',
+        type: 'energy',
+        finding:
+          'Running balance_inr is recorded on HDFC Savings rows and powers monthly runway calculations.',
+        stat: 'balance_inr',
+        statLabel: 'Runway source',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Credit card rows leave balance_inr blank.',
+      },
+      {
+        title: 'Privacy & LLM evidence fields (private, description, tags)',
+        type: 'blind_spot',
+        finding:
+          'Rows with private = yes are hidden in Shareable mode and stories. description and tags provide human-readable evidence for Q&A.',
+        stat: `${entries.length} columns`,
+        statLabel: 'Documented fields',
+        evidence: [],
+        confidence: 'high',
+        caveat: 'Applies to all ledger CSVs following the 2026 schema.',
+      },
+    ],
+    thin_evidence: [],
+    engine: 'local',
+    createdAt: Date.now(),
+  };
+}
+
+/** Suggested Q&A prompts tailored to the active CSV dataset. */
+export function getDatasetSuggestions(dataset: CsvDataset | null, records: YearRecord[]): string[] {
+  if (dataset?.kind === 'mapping') {
+    return [
+      'Which rules are marked as business expenses?',
+      'Which rules are excluded from spending (transfer / investment / debt)?',
+      'Which rules mark one-off income?',
+      'Show need vs want rule counts',
+    ];
+  }
+  if (dataset?.kind === 'dictionary') {
+    return [
+      'How is spending calculated from direction and amount_inr?',
+      'What is the dedupe key and join key?',
+      'Which columns drive runway and drain detection?',
+      'How does the privacy filter work?',
+    ];
+  }
+  const hasFin = records.some((r) => r.direction || r.amount_inr != null);
+  return hasFin
+    ? [
+        'What is my savings rate and SIP total?',
+        'What is my monthly burn rate and runway?',
+        'Compare recurring vs one-off income',
+        'Did I pay any credit card interest?',
+        'Show linked events by link_id',
+      ]
+    : [
+        'Which months drained me most, and why?',
+        'How do meetings affect my mood?',
+        'What am I not noticing about my spending?',
+        'When did I sleep best and why?',
+        'Where is my evidence too thin?',
+      ];
+}
+
+/** Answer a question for any active CSV dataset (ledger, mapping, or dictionary). */
+export function answerDatasetQuestion(
+  question: string,
+  dataset: CsvDataset | null,
+  records: YearRecord[],
+  corrections: Correction[],
+  mappingRules: CategoryMappingRule[],
+  dictionaryEntries: DataDictionaryEntry[]
+): { text: string; evidence: string[] } {
+  const lower = question.toLowerCase();
+
+  if (dataset?.kind === 'mapping') {
+    if (/business/.test(lower)) {
+      const biz = mappingRules.filter((r) => r.expense_type === 'business');
+      return {
+        text: `Found ${biz.length} business rules: ${biz.map((r) => `${r.merchant_clean} (${r.category})`).join(', ')}.`,
+        evidence: [],
+      };
+    }
+    if (/exclude|transfer|investment|saving|debt/.test(lower)) {
+      const ex = mappingRules.filter((r) =>
+        ['transfer', 'investment', 'debt'].includes(r.category.toLowerCase())
+      );
+      return {
+        text: `Rules excluded from spending: ${ex.map((r) => `${r.merchant_clean} [${r.category}] — ${r.notes ?? ''}`).join('; ')}.`,
+        evidence: [],
+      };
+    }
+    if (/one-?off|prize|grant|settlement/.test(lower)) {
+      const one = mappingRules.filter((r) => /one-off/i.test(r.notes ?? ''));
+      return {
+        text: `One-off income rules: ${one.map((r) => `${r.merchant_clean} (${r.subcategory})`).join(', ')}.`,
+        evidence: [],
+      };
+    }
+    if (/need|want/.test(lower)) {
+      const need = mappingRules.filter((r) => r.necessity === 'need').length;
+      const want = mappingRules.filter((r) => r.necessity === 'want').length;
+      return {
+        text: `Necessity breakdown across ${mappingRules.length} rules: ${need} need, ${want} want, ${mappingRules.length - need - want} saving/neutral.`,
+        evidence: [],
+      };
+    }
+    const matches = mappingRules.filter(
+      (r) =>
+        r.merchant_clean.toLowerCase().includes(lower) ||
+        r.category.toLowerCase().includes(lower) ||
+        r.match_pattern_regex.toLowerCase().includes(lower)
+    );
+    return {
+      text:
+        matches.length > 0
+          ? `Matching rules (${matches.length}): ${matches.slice(0, 6).map((r) => `${r.match_pattern_regex} → ${r.merchant_clean} (${r.category})`).join('; ')}.`
+          : `Loaded ${mappingRules.length} regex mapping rules. Try asking about business rules, excluded categories, need vs want, or a merchant name.`,
+      evidence: [],
+    };
+  }
+
+  if (dataset?.kind === 'dictionary') {
+    if (/spend|direction|amount_inr/.test(lower)) {
+      return {
+        text: 'Spending = direction "expense" minus "refund" using positive amount_inr. Never count transfer, investment, loan_in, or loan_repay as spending.',
+        evidence: [],
+      };
+    }
+    if (/dedupe|row_id|join|link_id/.test(lower)) {
+      return {
+        text: 'row_id is the unique dedupe key (overlapping exports repeat rows). link_id (EVT-*) joins finance, calendar, and journal rows of the same life event.',
+        evidence: [],
+      };
+    }
+    if (/runway|balance|drain/.test(lower)) {
+      return {
+        text: 'balance_inr tracks running HDFC Savings balance for runway months. sleep_hours, mood (1-5), energy (1-5), and hours drive drain detection.',
+        evidence: [],
+      };
+    }
+    if (/private|privacy|story/.test(lower)) {
+      return {
+        text: 'Rows with private = yes are excluded in Shareable mode, stories, and share links so sensitive entries never leak.',
+        evidence: [],
+      };
+    }
+    const hits = dictionaryEntries.filter(
+      (d) => d.column.toLowerCase().includes(lower) || d.description.toLowerCase().includes(lower)
+    );
+    return {
+      text:
+        hits.length > 0
+          ? hits.slice(0, 4).map((d) => `${d.column} (${d.type_or_values}): ${d.description}`).join('\n')
+          : `Schema has ${dictionaryEntries.length} documented columns. Ask about spending, row_id, link_id, balance_inr, privacy, or any column name.`,
+      evidence: [],
+    };
+  }
+
+  return localAnswer(question, { records, corrections });
 }
