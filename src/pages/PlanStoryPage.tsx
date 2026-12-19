@@ -18,7 +18,7 @@ import { useStore } from '../store/store';
 import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
 import { localInsights, localPlan, localStory } from '../lib/localEngine';
-import { MappingDashboardView, DictionaryDashboardView } from '../components/CsvDashboardExtras';
+import { MetaDatasetView } from '../components/CsvDashboardExtras';
 import { claudePlan, claudeStory } from '../lib/claude';
 import { getClaudeKey, getClaudeModel } from '../lib/storage';
 import { leakGuard, filterEvidenceIds } from '../lib/privacy';
@@ -229,33 +229,14 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     );
   }
 
-  if (activeDataset?.kind === 'mapping') {
+  if (activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary') {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Plan &amp; Story</h1>
-          <Badge tone="blue">
-            <FileSpreadsheet size={12} aria-hidden="true" />
-            {activeDataset.filename}
-          </Badge>
-        </div>
-        <MappingDashboardView rules={categoryMappingRules} dataset={activeDataset} />
-      </div>
-    );
-  }
-
-  if (activeDataset?.kind === 'dictionary') {
-    return (
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Plan &amp; Story</h1>
-          <Badge tone="blue">
-            <FileSpreadsheet size={12} aria-hidden="true" />
-            {activeDataset.filename}
-          </Badge>
-        </div>
-        <DictionaryDashboardView entries={dataDictionary} dataset={activeDataset} />
-      </div>
+      <MetaDatasetView
+        title="Plan & Story"
+        dataset={activeDataset}
+        rules={categoryMappingRules}
+        entries={dataDictionary}
+      />
     );
   }
 

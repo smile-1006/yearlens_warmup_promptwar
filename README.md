@@ -34,3 +34,8 @@ npm run build
 - CSV exports neutralize formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
 - HTML story exports escape all HTML metacharacters and include a strict Content Security Policy.
 - Shared story links validate JSON shape and enforce compressed/decompressed size limits.
+- Regex mapping rules reject nested-quantifier ReDoS patterns and pre-compile once per import.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).

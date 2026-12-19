@@ -206,13 +206,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const active = merged.find((d) => d.id === savedActiveId) ?? bundledDatasets[0];
           if (active) {
             setActiveCsvIdState(active.id);
-            setRecordsState(active.records);
-            if (active.records.length > 0) {
-              const initialInsights = localInsights({ records: active.records, corrections: loadedCorrections });
-              const initialPlan = localPlan(active.records, loadedCorrections, initialInsights.insights);
-              setInsightsState(initialInsights);
-              setPlanState(initialPlan);
-            }
+            syncDerivedState(active.records, loadedCorrections);
           }
         })
         .catch(() => {
@@ -237,25 +231,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [datasets, activeCsvId]
   );
 
+  const syncDerivedState = useCallback(
+    (nextRecords: YearRecord[], nextCorrections: Correction[]) => {
+      setRecordsState(nextRecords);
+      if (nextRecords.length > 0) {
+        const nextInsights = localInsights({ records: nextRecords, corrections: nextCorrections });
+        const nextPlan = localPlan(nextRecords, nextCorrections, nextInsights.insights);
+        setInsightsState(nextInsights);
+        setPlanState(nextPlan);
+      } else {
+        setInsightsState(null);
+        setPlanState(null);
+      }
+    },
+    []
+  );
+
   const setActiveCsvId = useCallback(
     (id: string) => {
       setActiveCsvIdState(id);
       saveJSON('activeCsvId', id);
       const target = datasets.find((d) => d.id === id);
-      if (target) {
-        setRecordsState(target.records);
-        if (target.records.length > 0) {
-          const nextInsights = localInsights({ records: target.records, corrections });
-          const nextPlan = localPlan(target.records, corrections, nextInsights.insights);
-          setInsightsState(nextInsights);
-          setPlanState(nextPlan);
-        } else {
-          setInsightsState(null);
-          setPlanState(null);
-        }
-      }
+      if (target) syncDerivedState(target.records, corrections);
     },
-    [datasets, corrections]
+    [datasets, corrections, syncDerivedState]
   );
 
   const addCsvDataset = useCallback(
@@ -268,34 +267,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
       setActiveCsvIdState(ds.id);
       saveJSON('activeCsvId', ds.id);
-      setRecordsState(ds.records);
-      if (ds.records.length > 0) {
-        const nextInsights = localInsights({ records: ds.records, corrections });
-        const nextPlan = localPlan(ds.records, corrections, nextInsights.insights);
-        setInsightsState(nextInsights);
-        setPlanState(nextPlan);
-      }
+      syncDerivedState(ds.records, corrections);
     },
-    [corrections]
+    [corrections, syncDerivedState]
   );
 
   const setRecords = useCallback(
     (v: YearRecord[]) => {
-      setRecordsState(v);
       setDatasets((prev) => {
         const next = prev.map((d) => (d.id === activeCsvId ? { ...d, records: v } : d));
         saveJSON('customDatasets', next.filter((d) => !d.bundled));
         return next;
       });
-      if (v.length > 0) {
-        saveJSON('dataCleared', false);
-        const nextInsights = localInsights({ records: v, corrections });
-        const nextPlan = localPlan(v, corrections, nextInsights.insights);
-        setInsightsState(nextInsights);
-        setPlanState(nextPlan);
-      }
+      if (v.length > 0) saveJSON('dataCleared', false);
+      syncDerivedState(v, corrections);
     },
-    [activeCsvId, corrections]
+    [activeCsvId, corrections, syncDerivedState]
   );
 
   const setPrivacyMode = useCallback((m: PrivacyMode) => {

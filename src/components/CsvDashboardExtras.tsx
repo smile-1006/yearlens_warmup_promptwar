@@ -8,10 +8,16 @@ import {
   CheckCircle2,
   Lightbulb,
   AlertTriangle,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { Card, Badge, Button } from './ui';
 import { EvidenceChip } from './RecordDrawer';
-import { getDatasetSuggestions, answerDatasetQuestion } from '../lib/localEngine';
+import {
+  getDatasetSuggestions,
+  answerDatasetQuestion,
+  buildMappingInsights,
+  buildDictionaryInsights,
+} from '../lib/localEngine';
 import { matchNarration } from '../lib/csv';
 import type {
   CsvDataset,
@@ -24,6 +30,59 @@ import type {
 import type { FinanceSummary, LinkedEventGroup } from '../lib/stats';
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
+
+export function DatasetHeader({
+  title,
+  subtitle,
+  filename,
+  right,
+}: {
+  title: string;
+  subtitle?: string;
+  filename?: string;
+  right?: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">{title}</h1>
+          {filename && (
+            <Badge tone="blue">
+              <FileSpreadsheet size={12} aria-hidden="true" />
+              {filename}
+            </Badge>
+          )}
+        </div>
+        {subtitle && <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{subtitle}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+export function MetaDatasetView({
+  title,
+  dataset,
+  rules,
+  entries,
+}: {
+  title: string;
+  dataset: CsvDataset;
+  rules: CategoryMappingRule[];
+  entries: DataDictionaryEntry[];
+}) {
+  return (
+    <div className="flex flex-col gap-6">
+      <DatasetHeader title={title} filename={dataset.filename} subtitle={dataset.description} />
+      {dataset.kind === 'mapping' ? (
+        <MappingDashboardView rules={rules} dataset={dataset} />
+      ) : (
+        <DictionaryDashboardView entries={entries} dataset={dataset} />
+      )}
+    </div>
+  );
+}
 
 export function CsvWorkingFlow({
   dataset,
@@ -461,48 +520,10 @@ export function MappingDashboardView({
     );
   }, [rules, filter]);
 
-  const mappingInsights: Insight[] = useMemo(() => {
-    const bizCount = rules.filter((r) => r.expense_type === 'business').length;
-    const personalCount = rules.filter((r) => r.expense_type === 'personal').length;
-    const oneOffCount = rules.filter((r) => /one-off/i.test(r.notes ?? '')).length;
-    const excludedCount = rules.filter((r) =>
-      ['transfer', 'investment', 'debt'].includes(r.category.toLowerCase())
-    ).length;
-    return [
-      {
-        title: `${personalCount} personal vs ${bizCount} business mapping rules`,
-        type: 'pattern',
-        finding: `Out of ${rules.length} regex rules in ${dataset.filename}, ${personalCount} classify personal spending and ${bizCount} classify startup/business expenses.`,
-        stat: `${bizCount} business`,
-        statLabel: 'Business rules',
-        evidence: [],
-        confidence: 'high',
-        caveat: 'ChatGPT Plus switches from personal before April to business from April in the master ledger.',
-      },
-      {
-        title: `${excludedCount} non-spending flow rules (transfer, investment, debt)`,
-        type: 'blind_spot',
-        finding:
-          'Zerodha Coin SIP (investment), ICICI Credit Card Bill (transfer), and Family (UPI) (debt) are explicitly flagged so they never inflate spending.',
-        stat: `${excludedCount} excluded`,
-        statLabel: 'Non-spending rules',
-        evidence: [],
-        confidence: 'high',
-        caveat: 'Credit card bill transfers are excluded because underlying card purchases are already counted.',
-      },
-      {
-        title: `${oneOffCount} one-off income rules excluded from run-rate`,
-        type: 'turning_point',
-        finding:
-          'Acme Technologies F&F, DevFest Hackathon prize, and State Startup Cell grant are marked as one-offs so recurring income run-rate stays realistic.',
-        stat: `${oneOffCount} one-offs`,
-        statLabel: 'Run-rate exclusions',
-        evidence: [],
-        confidence: 'high',
-        caveat: 'Client consulting invoices are lumpy but still counted in operating income.',
-      },
-    ];
-  }, [rules, dataset.filename]);
+  const mappingInsights = useMemo(
+    () => buildMappingInsights(rules, dataset.filename).insights,
+    [rules, dataset.filename]
+  );
 
   return (
     <div className="flex flex-col gap-6">
@@ -588,43 +609,9 @@ export function DictionaryDashboardView({
   entries: DataDictionaryEntry[];
   dataset: CsvDataset;
 }) {
-  const dictInsights: Insight[] = useMemo(
-    () => [
-      {
-        title: 'Spending = expense minus refund (excludes transfers, SIPs, loans)',
-        type: 'pattern',
-        finding:
-          'amount_inr is always positive; direction determines the sign. transfer, investment, loan_in, and loan_repay are excluded from spending.',
-        stat: 'expense − refund',
-        statLabel: 'Spending rule',
-        evidence: [],
-        confidence: 'high',
-        caveat: 'Follows data_dictionary.csv direction specification.',
-      },
-      {
-        title: 'Dedupe on row_id & join life events via link_id',
-        type: 'turning_point',
-        finding:
-          'Overlapping exports intentionally repeat rows (dedupe on row_id). link_id (EVT-*) connects bank/card transactions to calendar & journal rows.',
-        stat: 'row_id + link_id',
-        statLabel: 'Data keys',
-        evidence: [],
-        confidence: 'high',
-        caveat: 'Legacy CSVs without row_id fall back to date + description deduplication.',
-      },
-      {
-        title: 'balance_inr tracks HDFC Savings for runway calculation',
-        type: 'energy',
-        finding:
-          'Running balance_inr is recorded on HDFC Savings rows and powers monthly runway calculations.',
-        stat: 'balance_inr',
-        statLabel: 'Runway source',
-        evidence: [],
-        confidence: 'high',
-        caveat: 'Credit card rows leave balance_inr blank.',
-      },
-    ],
-    []
+  const dictInsights = useMemo(
+    () => buildDictionaryInsights(entries, dataset.filename).insights,
+    [entries, dataset.filename]
   );
 
   return (

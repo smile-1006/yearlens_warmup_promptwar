@@ -11,6 +11,7 @@ import {
   parseCategoryMappingCsv,
   parseDataDictionaryCsv,
   matchNarration,
+  isSafeRegexPattern,
   SAMPLE_CSV_FILENAME,
   SAMPLE_CSV_PUBLIC_PATH,
   MASTER_CSV_FILENAME,
@@ -122,5 +123,9 @@ describe('csv parser & formula-safe exporter', () => {
 
     const qa = localAnswer('What is my savings rate and burn rate?', { records: parsed.records, corrections: [] });
     assert.ok(qa.text.includes('%'));
+
+    assert.equal(isSafeRegexPattern('LANDLORD|SHARMA'), true);
+    assert.equal(isSafeRegexPattern('(a+)+'), false);
+    assert.equal(isSafeRegexPattern('x'.repeat(201)), false);
   });
 });

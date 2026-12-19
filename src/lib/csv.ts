@@ -169,16 +169,43 @@ function buildHeaderLookup(headers: string[]): Map<string, string> {
   return map;
 }
 
-/** Parse category_mapping.csv into regex mapping rules. */
-export function parseCategoryMappingCsv(text: string): CategoryMappingRule[] {
-  const clean = text.replace(/^\uFEFF/, '');
-  const res = Papa.parse<Record<string, unknown>>(clean, {
+function parseSimpleCsvRows(text: string): Record<string, unknown>[] {
+  return Papa.parse<Record<string, unknown>>(text.replace(/^\uFEFF/, ''), {
     header: true,
     skipEmptyLines: true,
     transformHeader: (h) => h.trim().toLowerCase(),
-  });
+  }).data;
+}
+
+/** Reject overly long or nested-quantifier regex patterns to prevent ReDoS. */
+export function isSafeRegexPattern(pattern: string): boolean {
+  if (!pattern || pattern.length > 200) return false;
+  if (/\([^)]*[+*][^)]*\)[+*?]/.test(pattern)) return false;
+  return true;
+}
+
+interface CompiledRule {
+  re: RegExp;
+  rule: CategoryMappingRule;
+}
+
+function compileMappingRules(rules: CategoryMappingRule[]): CompiledRule[] {
+  const compiled: CompiledRule[] = [];
+  for (const rule of rules) {
+    if (!isSafeRegexPattern(rule.match_pattern_regex)) continue;
+    try {
+      compiled.push({ re: new RegExp(rule.match_pattern_regex, 'i'), rule });
+    } catch {
+      // Ignore malformed regex patterns
+    }
+  }
+  return compiled;
+}
+
+/** Parse category_mapping.csv into regex mapping rules. */
+export function parseCategoryMappingCsv(text: string): CategoryMappingRule[] {
   const out: CategoryMappingRule[] = [];
-  for (const row of res.data) {
+  for (const row of parseSimpleCsvRows(text)) {
     const pattern = cleanText(row.match_pattern_regex, 200);
     if (!pattern) continue;
     out.push({
@@ -196,14 +223,8 @@ export function parseCategoryMappingCsv(text: string): CategoryMappingRule[] {
 
 /** Parse data_dictionary.csv into column definitions. */
 export function parseDataDictionaryCsv(text: string): DataDictionaryEntry[] {
-  const clean = text.replace(/^\uFEFF/, '');
-  const res = Papa.parse<Record<string, unknown>>(clean, {
-    header: true,
-    skipEmptyLines: true,
-    transformHeader: (h) => h.trim().toLowerCase(),
-  });
   const out: DataDictionaryEntry[] = [];
-  for (const row of res.data) {
+  for (const row of parseSimpleCsvRows(text)) {
     const column = cleanText(row.column, 64);
     if (!column) continue;
     out.push({
@@ -216,21 +237,21 @@ export function parseDataDictionaryCsv(text: string): DataDictionaryEntry[] {
   return out;
 }
 
+function matchCompiled(rawNarration: string, compiled: CompiledRule[]): CategoryMappingRule | null {
+  if (!rawNarration || compiled.length === 0) return null;
+  for (const { re, rule } of compiled) {
+    if (re.test(rawNarration)) return rule;
+  }
+  return null;
+}
+
 /** Match a raw bank/card narration against category_mapping.csv regex rules. */
 export function matchNarration(
   rawNarration: string,
   rules: CategoryMappingRule[]
 ): CategoryMappingRule | null {
   if (!rawNarration || rules.length === 0) return null;
-  for (const rule of rules) {
-    try {
-      const re = new RegExp(rule.match_pattern_regex, 'i');
-      if (re.test(rawNarration)) return rule;
-    } catch {
-      // Ignore malformed regex patterns
-    }
-  }
-  return null;
+  return matchCompiled(rawNarration, compileMappingRules(rules));
 }
 
 export function parseCsv(
@@ -285,6 +306,7 @@ export function parseCsv(
   const cTags = col('tags');
   const cPrivate = col('private');
 
+  const compiledRules = compileMappingRules(mappingRules);
   const rows = res.data.slice(0, MAX_CSV_ROWS);
   const records: YearRecord[] = [];
   let badDates = 0;
@@ -311,7 +333,7 @@ export function parseCsv(
     seen.add(dedupeKey);
 
     const rawNarration = cRawNarration ? cleanText(row[cRawNarration], 300) || undefined : undefined;
-    const mapped = rawNarration ? matchNarration(rawNarration, mappingRules) : null;
+    const mapped = rawNarration ? matchCompiled(rawNarration, compiledRules) : null;
 
     const direction = cDirection ? cleanText(row[cDirection], 32).toLowerCase() || undefined : undefined;
     const amountInr = cAmountInr ? num(row[cAmountInr]) : undefined;
