@@ -1,49 +1,68 @@
-import { useState, useEffect } from 'react';
-import { Send, Trash2, Undo2 } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Send, Trash2, Undo2, ShieldCheck } from 'lucide-react';
 import { useStore } from '../store/store';
-import { Card, Button, Badge, Spinner } from '../components/ui';
-import { useToasts, ToastViewport } from '../components/toast';
+import { Card, Button, Badge, Spinner, EmptyState } from '../components/ui';
+import { useToast } from '../components/toast';
 import { localAnswer, applyDrainExclusions } from '../lib/localEngine';
 import { claudeChat } from '../lib/claude';
-import { EvidenceChip, setRecordRegistry, useRecordDrawer } from '../components/RecordDrawer';
+import { getClaudeKey, getClaudeModel } from '../lib/storage';
+import { filterEvidenceIds } from '../lib/privacy';
+import { EvidenceChip, useRecordDrawer } from '../components/RecordDrawer';
 import type { ChatTurn } from '../lib/types';
 
 const SUGGESTIONS = [
   'Which months drained me most, and why?',
-  'What changed after August?',
-  'Where is my evidence too thin?',
+  'How do meetings affect my mood?',
   'What am I not noticing about my spending?',
   'When did I sleep best and why?',
+  'Where is my evidence too thin?',
 ];
 
 export default function AskPage() {
-  const { records, corrections, setCorrections, chat, setChat, lastQuestion, setLastQuestion } = useStore();
-  const { toasts, push, dismiss } = useToasts();
+  const {
+    visibleRecords,
+    recordById,
+    privacyMode,
+    privateCount,
+    corrections,
+    setCorrections,
+    chat,
+    setChat,
+    lastQuestion,
+    setLastQuestion,
+  } = useStore();
+  const { push } = useToast();
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [correctionText, setCorrectionText] = useState('');
   const [compare, setCompare] = useState<{ before: string; after: string } | null>(null);
   const [rerunNote, setRerunNote] = useState('');
+  const bottomRef = useRef<HTMLDivElement>(null);
   const drawer = useRecordDrawer();
-  setRecordRegistry(records);
+
+  const isShareable = privacyMode === 'shareable';
 
   useEffect(() => {
-    const el = document.getElementById('chat-bottom');
-    el?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chat.length, busy]);
 
   const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
-    const key = localStorage.getItem('yw:anthropic_key');
+    const key = getClaudeKey();
     if (key) {
-      const model = localStorage.getItem('yw:anthropic_model') ?? 'claude-sonnet-5-5';
       try {
-        const { text, evidence } = await claudeChat({ key, model }, records, corrections, chatBefore, q);
+        const { text, evidence } = await claudeChat(
+          { key, model: getClaudeModel() },
+          visibleRecords,
+          corrections,
+          chatBefore,
+          q
+        );
         return { role: 'assistant', text, evidence, engine: 'claude', ts: Date.now() };
-      } catch (e) {
+      } catch {
         push('info', 'Claude call failed — using the Local engine for this answer.');
       }
     }
-    const { text, evidence } = localAnswer(q, { records, corrections });
+    const { text, evidence } = localAnswer(q, { records: visibleRecords, corrections });
     return { role: 'assistant', text, evidence, engine: 'local', ts: Date.now() };
   };
 
@@ -71,14 +90,16 @@ export default function AskPage() {
     setCompare(null);
     const prevAnswer = [...chat].reverse().find((t) => t.role === 'assistant' && t.text);
     const before = prevAnswer?.text ?? '';
-    // recompute with corrections applied (they are already in the store)
-    const a = await answer(lastQuestion, chat.filter((t, i, arr) => !(i === arr.length - 1 && t.role === 'assistant')));
-    setChat([...chat.filter((t, i, arr) => !(i === arr.length - 1 && t.role === 'assistant')), { role: 'user', text: `(re-run) ${lastQuestion}`, ts: Date.now() }, a]);
+    const trimmedHistory = chat.filter((_, i, arr) => !(i === arr.length - 1 && arr[i].role === 'assistant'));
+    const a = await answer(lastQuestion, trimmedHistory);
+    setChat([...trimmedHistory, { role: 'user', text: `(re-run) ${lastQuestion}`, ts: Date.now() }, a]);
     setCompare({ before: before.slice(0, 400), after: a.text.slice(0, 400) });
-    const { excluded } = applyDrainExclusions(records, corrections);
-    setRerunNote(excluded.length > 0
-      ? `${excluded.length} record${excluded.length === 1 ? '' : 's'} excluded by your correction: ${excluded.slice(0, 8).map((r) => r.id).join(', ')}${excluded.length > 8 ? '…' : ''}`
-      : 'Your correction was saved. It could not be applied automatically to the scoring — it is included as context for future answers.');
+    const { excluded } = applyDrainExclusions(visibleRecords, corrections);
+    setRerunNote(
+      excluded.length > 0
+        ? `${excluded.length} row${excluded.length === 1 ? '' : 's'} excluded by your correction: ${excluded.slice(0, 8).map((r) => r.id).join(', ')}${excluded.length > 8 ? '…' : ''}`
+        : 'Your correction was saved and will be included as context for future answers.'
+    );
     setBusy(false);
   };
 
@@ -90,58 +111,83 @@ export default function AskPage() {
     push('success', 'Correction saved. Re-run your last question to see the effect.');
   };
 
-  if (records.length === 0) {
+  if (visibleRecords.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        <h2 className="font-display text-2xl font-bold">3 · Ask & Challenge</h2>
-        <p className="text-sm text-stone-500 dark:text-stone-400">Add records on the Data & Privacy page first, then ask questions about your year here.</p>
-        <ToastViewport toasts={toasts} dismiss={dismiss} />
+        <h1 className="font-display text-2xl font-bold">Ask &amp; Challenge</h1>
+        <EmptyState
+          title="No data yet"
+          body="Add records on the Data Ledger page first, then ask questions about your year here."
+        />
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="font-display text-2xl font-bold">3 · Ask & Challenge</h2>
-        <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
-          Ask anything about your year. Every answer shows its evidence. Disagree? Add a correction and re-run.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-stone-900 dark:text-stone-50">Ask &amp; Challenge</h1>
+          <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">
+            Ask anything about your year. Every answer cites CSV row evidence. Disagree? Add a correction and re-run.
+          </p>
+        </div>
+        {isShareable && (
+          <Badge tone="green">
+            <ShieldCheck size={12} aria-hidden="true" />
+            {privateCount} private row{privateCount === 1 ? '' : 's'} excluded
+          </Badge>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        {/* Chat column */}
-        <Card className="flex min-h-[400px] flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto">
+        <Card className="flex min-h-[420px] flex-col">
+          <div className="flex-1 space-y-4 overflow-y-auto" aria-live="polite">
             {chat.length === 0 && !busy && (
-              <div className="flex flex-wrap gap-2 pt-4">
+              <div className="flex flex-wrap gap-2 pt-2">
                 {SUGGESTIONS.map((s) => (
-                  <button key={s} onClick={() => ask(s)} className="rounded-full border border-stone-300 px-3 py-1.5 text-xs text-stone-600 transition-colors hover:border-primary-500 hover:bg-primary-50 dark:border-stone-600 dark:text-stone-300 dark:hover:bg-primary-900/30">
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => ask(s)}
+                    className="rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700 transition-colors hover:border-primary-500 hover:bg-primary-50 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-primary-900/30"
+                  >
                     {s}
                   </button>
                 ))}
               </div>
             )}
-            {chat.map((t, i) => (
-              <div key={i} className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${t.role === 'user' ? 'bg-primary-600 text-white' : 'bg-stone-100 text-stone-800 dark:bg-stone-700 dark:text-stone-100'}`}>
-                  <p className="whitespace-pre-wrap leading-relaxed">{t.text}</p>
-                  {t.evidence && t.evidence.length > 0 && (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-stone-500 dark:text-stone-400">Evidence:</span>
-                      {t.evidence.map((id) => <EvidenceChip key={id} id={id} onOpen={drawer.open} />)}
-                    </div>
-                  )}
-                  {t.role === 'assistant' && t.engine && (
-                    <p className="mt-1.5 text-[10px] uppercase tracking-wide text-stone-400">
-                      {t.engine === 'claude' ? 'Claude' : 'Local engine'}
-                    </p>
-                  )}
+            {chat.map((t, i) => {
+              const ev = t.evidence ? filterEvidenceIds(t.evidence, recordById, privacyMode) : [];
+              return (
+                <div key={`${t.ts}-${i}`} className={`flex ${t.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
+                      t.role === 'user'
+                        ? 'bg-primary-600 text-white'
+                        : 'bg-stone-100 text-stone-800 dark:bg-stone-700 dark:text-stone-100'
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap leading-relaxed">{t.text}</p>
+                    {ev.length > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs text-stone-600 dark:text-stone-300">Evidence:</span>
+                        {ev.map((id) => (
+                          <EvidenceChip key={id} id={id} showRow onOpen={drawer.open} />
+                        ))}
+                      </div>
+                    )}
+                    {t.role === 'assistant' && t.engine && (
+                      <p className="mt-1.5 text-[10px] font-medium uppercase tracking-wide text-stone-500 dark:text-stone-300">
+                        {t.engine === 'claude' ? 'Claude' : 'Local engine'}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {busy && <Spinner label="Thinking" />}
-            <div id="chat-bottom" />
+            <div ref={bottomRef} />
           </div>
           <form
             onSubmit={(e) => { e.preventDefault(); ask(question); }}
@@ -158,36 +204,40 @@ export default function AskPage() {
               <Send size={16} aria-hidden="true" />
             </Button>
             {chat.length > 0 && (
-              <Button variant="ghost" onClick={() => setChat([])} aria-label="Clear chat"><Trash2 size={16} aria-hidden="true" /> Clear</Button>
+              <Button variant="ghost" onClick={() => setChat([])} aria-label="Clear chat">
+                <Trash2 size={16} aria-hidden="true" /> Clear
+              </Button>
             )}
           </form>
         </Card>
 
-        {/* Challenge column */}
         <Card className="flex flex-col gap-3">
-          <h3 className="font-display font-semibold">Challenge</h3>
+          <h2 className="font-display font-semibold text-stone-900 dark:text-stone-50">Challenge</h2>
           <label htmlFor="correction" className="text-sm text-stone-600 dark:text-stone-300">
-            Tell me what I got wrong or add context
+            Add context or challenge a conclusion
           </label>
           <textarea
             id="correction"
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             rows={3}
-            placeholder="e.g. March 22-24 was my cousin's wedding in Jaipur, not work stress"
+            placeholder="e.g. March 22-24 was my cousin's wedding, not work stress"
             className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-600 dark:bg-stone-700"
           />
-          <Button onClick={saveCorrection} disabled={!correctionText.trim()}>Save correction</Button>
+          <Button onClick={saveCorrection} disabled={!correctionText.trim()}>
+            Save correction
+          </Button>
 
           {corrections.length > 0 && (
             <ul className="space-y-2">
               {corrections.map((c) => (
                 <li key={c.id} className="flex items-start gap-2 rounded-xl bg-stone-50 p-2 text-xs dark:bg-stone-900/50">
-                  <span className="flex-1 text-stone-600 dark:text-stone-300">{c.text}</span>
+                  <span className="flex-1 text-stone-700 dark:text-stone-200">{c.text}</span>
                   <button
+                    type="button"
                     onClick={() => setCorrections(corrections.filter((x) => x.id !== c.id))}
                     aria-label="Delete correction"
-                    className="text-stone-400 hover:text-rose-500"
+                    className="text-stone-500 hover:text-rose-600"
                   >
                     <Trash2 size={14} aria-hidden="true" />
                   </button>
@@ -198,19 +248,19 @@ export default function AskPage() {
 
           {lastQuestion && (
             <Button variant="outline" onClick={rerunWithCorrection} disabled={busy}>
-              <Undo2 size={14} aria-hidden="true" /> Re-run last question with this correction
+              <Undo2 size={14} aria-hidden="true" /> Re-run last question
             </Button>
           )}
-          {rerunNote && <p className="text-xs text-stone-500 dark:text-stone-400">{rerunNote}</p>}
+          {rerunNote && <p className="text-xs text-stone-600 dark:text-stone-400">{rerunNote}</p>}
           {compare && (
             <div className="space-y-2 rounded-xl border border-stone-200 p-3 text-xs dark:border-stone-700">
               <div>
                 <Badge tone="neutral">Before</Badge>
-                <p className="mt-1 whitespace-pre-wrap text-stone-500 dark:text-stone-400">{compare.before}</p>
+                <p className="mt-1 whitespace-pre-wrap text-stone-600 dark:text-stone-400">{compare.before}</p>
               </div>
               <div>
                 <Badge tone="green">After</Badge>
-                <p className="mt-1 whitespace-pre-wrap text-stone-700 dark:text-stone-200">{compare.after}</p>
+                <p className="mt-1 whitespace-pre-wrap text-stone-800 dark:text-stone-100">{compare.after}</p>
               </div>
             </div>
           )}
@@ -218,7 +268,6 @@ export default function AskPage() {
       </div>
 
       {drawer.drawer}
-      <ToastViewport toasts={toasts} dismiss={dismiss} />
     </div>
   );
 }

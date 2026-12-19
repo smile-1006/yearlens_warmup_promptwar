@@ -14,15 +14,14 @@ export function parseDate(raw: unknown): string | null {
   // ics format: 20260304 or 20260304T090000Z
   const ics = s.match(/^(\d{4})(\d{2})(\d{2})(?:T|$)/);
   if (ics) {
-    const d = build(+ics[1], +ics[2], +ics[3]);
-    if (d) return d;
+    return build(+ics[1], +ics[2], +ics[3]);
   }
 
   // YYYY-MM-DD or YYYY/MM/DD
-  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (!m) m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s]/);
   if (m) {
-    const d = build(+m[1], +m[2], +m[3]);
-    if (d) return d;
+    return build(+m[1], +m[2], +m[3]);
   }
 
   // DD/MM/YYYY or DD-MM-YYYY (day-first preferred)
@@ -33,8 +32,7 @@ export function parseDate(raw: unknown): string | null {
     if (month > 12 && day <= 12) {
       [day, month] = [month, day];
     }
-    const d = build(+m[3], month, day);
-    if (d) return d;
+    return build(+m[3], month, day);
   }
 
   // "Mar 4 2026" or "Mar 4, 2026" or "4 Mar 2026"

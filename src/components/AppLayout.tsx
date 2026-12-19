@@ -1,26 +1,42 @@
-import { NavLink, Outlet, useNavigate, Navigate } from 'react-router-dom';
-import { LayoutDashboard, Database, Lightbulb, MessagesSquare, CalendarRange, BookOpen, Settings, LogOut, Cpu, Sparkles } from 'lucide-react';
-import { useStore } from '../store/store';
-import { useTheme } from '../store/theme';
-import { clearSession } from '../lib/storage';
 import { useState } from 'react';
+import { NavLink, Outlet, useNavigate, Navigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Lightbulb,
+  Activity,
+  Database,
+  CalendarRange,
+  MessagesSquare,
+  Settings,
+  LogOut,
+  Cpu,
+  Sparkles,
+  Eye,
+  EyeOff,
+  Lock,
+  ShieldCheck,
+  Menu,
+  X,
+} from 'lucide-react';
+import { useStore } from '../store/store';
+import { clearSession, getClaudeKey } from '../lib/storage';
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/data', label: '1 Data & Privacy', icon: Database },
-  { to: '/insights', label: '2 Insights', icon: Lightbulb },
-  { to: '/ask', label: '3 Ask & Challenge', icon: MessagesSquare },
-  { to: '/plan', label: '4 Plan', icon: CalendarRange },
-  { to: '/story', label: '5 Story', icon: BookOpen },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/', label: 'Overview', short: 'Overview', icon: LayoutDashboard },
+  { to: '/insights', label: 'Insights', short: 'Insights', icon: Lightbulb },
+  { to: '/patterns', label: 'Patterns', short: 'Patterns', icon: Activity },
+  { to: '/data', label: 'Data Ledger', short: 'Ledger', icon: Database },
+  { to: '/plan-story', label: 'Plan & Story', short: 'Plan', icon: CalendarRange },
+  { to: '/ask', label: 'Ask & Challenge', short: 'Ask', icon: MessagesSquare },
+  { to: '/settings', label: 'Settings', short: 'Settings', icon: Settings },
 ];
 
 export default function AppLayout() {
-  const { session, setSession } = useStore();
-  const theme = useTheme();
+  const { session, setSession, privacyMode, togglePrivacyMode, privateCount, records } = useStore();
   const navigate = useNavigate();
-  const [hasKey] = useState(() => Boolean(localStorage.getItem('yw:anthropic_key')));
   const [menuOpen, setMenuOpen] = useState(false);
+  const hasKey = Boolean(getClaudeKey());
+  const isShareable = privacyMode === 'shareable';
 
   const logout = () => {
     clearSession();
@@ -32,8 +48,71 @@ export default function AppLayout() {
     return <Navigate to="/login" replace />;
   }
 
+  const privacyToggle = (
+    <div className="rounded-xl border border-stone-200 bg-stone-50 p-3 dark:border-stone-700 dark:bg-stone-900/60">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-300">
+          {isShareable ? (
+            <ShieldCheck size={14} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+          ) : (
+            <Lock size={14} className="text-amber-700 dark:text-amber-400" aria-hidden="true" />
+          )}
+          Privacy view
+        </span>
+        <span
+          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+            isShareable
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
+              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+          }`}
+        >
+          {isShareable ? 'Shareable' : 'Private'}
+        </span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isShareable}
+        aria-label={`Privacy mode: currently ${isShareable ? 'Shareable (private rows hidden)' : 'Private view (all rows visible)'}. Click to switch.`}
+        onClick={togglePrivacyMode}
+        className="flex w-full items-center justify-between rounded-lg border border-stone-300 bg-white px-2.5 py-2 text-xs font-medium text-stone-800 transition-colors hover:border-primary-400 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100"
+      >
+        <span className="flex items-center gap-1.5">
+          {isShareable ? (
+            <>
+              <EyeOff size={14} className="text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+              Shareable
+            </>
+          ) : (
+            <>
+              <Eye size={14} className="text-amber-700 dark:text-amber-400" aria-hidden="true" />
+              Private view
+            </>
+          )}
+        </span>
+        <span
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+            isShareable ? 'bg-emerald-600' : 'bg-stone-400 dark:bg-stone-600'
+          }`}
+          aria-hidden="true"
+        >
+          <span
+            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+              isShareable ? 'translate-x-[18px]' : 'translate-x-[3px]'
+            }`}
+          />
+        </span>
+      </button>
+      <p className="mt-2 text-[11px] leading-snug text-stone-600 dark:text-stone-400" aria-live="polite">
+        {isShareable
+          ? `${privateCount} private row${privateCount === 1 ? '' : 's'} hidden from ledger & evidence.`
+          : `Showing all ${records.length} rows (${privateCount} private).`}
+      </p>
+    </div>
+  );
+
   const nav = (
-    <nav className="flex flex-col gap-1" aria-label="Main">
+    <nav className="flex flex-col gap-1" aria-label="Main navigation">
       {NAV.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -44,7 +123,7 @@ export default function AppLayout() {
             `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
               isActive
                 ? 'bg-primary-50 text-primary-800 dark:bg-primary-900/40 dark:text-primary-100'
-                : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-700/60'
+                : 'text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-700/60'
             }`
           }
         >
@@ -53,72 +132,140 @@ export default function AppLayout() {
         </NavLink>
       ))}
       <button
+        type="button"
         onClick={logout}
-        className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30"
+        className="mt-2 flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-900/30"
       >
         <LogOut size={18} aria-hidden="true" />
-        Logout
+        Sign out
       </button>
     </nav>
   );
 
   return (
     <div className="min-h-screen bg-stone-50 text-stone-800 dark:bg-stone-900 dark:text-stone-100">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-xl focus:bg-primary-600 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-800 lg:flex">
-        <div className="mb-6 flex items-center gap-2 px-2">
+      <aside
+        aria-label="Sidebar"
+        className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200 bg-white p-4 dark:border-stone-700 dark:bg-stone-800 lg:flex"
+      >
+        <div className="mb-5 flex items-center gap-2 px-2">
           <Sparkles size={22} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
-          <span className="font-display text-xl font-bold">YearWise</span>
+          <span className="font-display text-xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+            yearlin
+          </span>
         </div>
         {nav}
-        <div className="mt-auto px-2 pt-4">
-          <p className="truncate text-xs text-stone-400 dark:text-stone-500">{session.email}</p>
+        <div className="mt-auto flex flex-col gap-3 pt-4">
+          {privacyToggle}
+          <div className="px-2">
+            <p className="truncate text-xs font-medium text-stone-700 dark:text-stone-200">{session.name}</p>
+            <p className="truncate text-xs text-stone-500 dark:text-stone-400">{session.email}</p>
+          </div>
         </div>
       </aside>
 
-      {/* Mobile top bar + bottom tabs */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white/90 px-4 py-3 backdrop-blur dark:border-stone-700 dark:bg-stone-800/90 lg:hidden">
-        <button className="flex items-center gap-2" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen} aria-label="Toggle menu">
-          <Sparkles size={20} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
-          <span className="font-display text-lg font-bold">YearWise</span>
+      {/* Mobile top bar */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-stone-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-stone-700 dark:bg-stone-800/95 lg:hidden">
+        <button
+          type="button"
+          className="flex items-center gap-2 rounded-lg p-1 text-stone-900 dark:text-stone-50"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label="Toggle navigation menu"
+        >
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          <Sparkles size={18} className="text-primary-600 dark:text-primary-400" aria-hidden="true" />
+          <span className="font-display text-lg font-bold">yearlin</span>
         </button>
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${hasKey ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-stone-100 text-stone-600 dark:bg-stone-700 dark:text-stone-300'}`}>
-          <Cpu size={13} aria-hidden="true" />
-          {hasKey ? 'Claude connected' : 'Local engine'}
-        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={isShareable}
+          onClick={togglePrivacyMode}
+          aria-label={`Switch privacy mode (currently ${isShareable ? 'Shareable' : 'Private'})`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${
+            isShareable
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
+              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+          }`}
+        >
+          {isShareable ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
+          {isShareable ? 'Shareable' : 'Private'}
+        </button>
       </header>
+
       {menuOpen && (
-        <div className="fixed inset-x-0 top-[57px] z-20 border-b border-stone-200 bg-white p-4 shadow-lg dark:border-stone-700 dark:bg-stone-800 lg:hidden">
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 top-[57px] z-20 max-h-[80vh] overflow-y-auto border-b border-stone-200 bg-white p-4 shadow-lg dark:border-stone-700 dark:bg-stone-800 lg:hidden"
+        >
+          <div className="mb-3">{privacyToggle}</div>
           {nav}
         </div>
       )}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-stone-200 bg-white/95 py-2 backdrop-blur dark:border-stone-700 dark:bg-stone-800/95 lg:hidden" aria-label="Tabs">
-        {NAV.slice(0, 6).map(({ to, label, icon: Icon }) => (
+
+      {/* Mobile bottom tabs */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-stone-200 bg-white/95 py-2 backdrop-blur dark:border-stone-700 dark:bg-stone-800/95 lg:hidden"
+        aria-label="Primary tabs"
+      >
+        {NAV.slice(0, 5).map(({ to, short, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
-            className={({ isActive }) => `flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] ${isActive ? 'text-primary-700 dark:text-primary-300' : 'text-stone-500 dark:text-stone-400'}`}
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium ${
+                isActive ? 'text-primary-700 dark:text-primary-300' : 'text-stone-600 dark:text-stone-300'
+              }`
+            }
           >
-            <Icon size={20} aria-hidden="true" />
-            {label.split(' ').slice(-1)[0]}
+            <Icon size={19} aria-hidden="true" />
+            {short}
           </NavLink>
         ))}
       </nav>
 
-      {/* AI mode chip (desktop) */}
+      {/* Main content area */}
       <div className="lg:pl-64">
-        <div className="sticky top-0 z-20 hidden items-center justify-end gap-3 border-b border-stone-200 bg-stone-50/80 px-6 py-2.5 backdrop-blur dark:border-stone-700 dark:bg-stone-900/80 lg:flex">
-          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${hasKey ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-stone-200 text-stone-600 dark:bg-stone-700 dark:text-stone-300'}`}>
+        <div className="sticky top-0 z-20 hidden items-center justify-between gap-3 border-b border-stone-200 bg-stone-50/90 px-6 py-2.5 backdrop-blur dark:border-stone-700 dark:bg-stone-900/90 lg:flex">
+          <div className="flex items-center gap-2 text-xs text-stone-600 dark:text-stone-300">
+            {isShareable ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 font-medium text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">
+                <ShieldCheck size={13} aria-hidden="true" />
+                Shareable mode — {privateCount} private row{privateCount === 1 ? '' : 's'} hidden
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-200">
+                <Lock size={13} aria-hidden="true" />
+                Private view — all {records.length} rows visible
+              </span>
+            )}
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+              hasKey
+                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
+                : 'bg-stone-200 text-stone-700 dark:bg-stone-700 dark:text-stone-200'
+            }`}
+          >
             <Cpu size={13} aria-hidden="true" />
             {hasKey ? 'Claude connected' : 'Local engine'}
           </span>
         </div>
-        <main className="mx-auto max-w-5xl px-4 pb-24 pt-6 lg:px-8 lg:pb-12">
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-24 pt-6 focus:outline-none lg:px-8 lg:pb-12">
           <Outlet />
         </main>
       </div>
-      <span className="hidden">{theme}</span>
     </div>
   );
 }

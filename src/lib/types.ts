@@ -1,5 +1,6 @@
 export interface YearRecord {
   id: string; // "E1", "E2", ... stable
+  csvRow?: number; // 1-based CSV row number (header = row 1, first data row = row 2)
   date: string; // YYYY-MM-DD
   source: string; // journal | calendar | expense | activity | project_log | retro | custom
   category: string;
@@ -23,11 +24,14 @@ export interface Correction {
 
 export type InsightType = 'pattern' | 'turning_point' | 'blind_spot' | 'drain' | 'energy';
 export type Confidence = 'high' | 'medium' | 'low';
+export type PrivacyMode = 'private' | 'shareable';
 
 export interface Insight {
   title: string;
   type: InsightType;
   finding: string;
+  stat?: string;
+  statLabel?: string;
   evidence: string[];
   confidence: Confidence;
   caveat: string;
@@ -58,6 +62,19 @@ export interface PlanGoal {
   lighterMonths: string;
 }
 
+export interface PlanActionItem {
+  title: string;
+  detail: string;
+  insightTitle: string;
+  evidence: string[];
+}
+
+export interface StopStartContinue {
+  stop: PlanActionItem[];
+  start: PlanActionItem[];
+  continue: PlanActionItem[];
+}
+
 export interface PlanResult {
   capacity: string;
   capacityEvidence: string[];
@@ -65,6 +82,7 @@ export interface PlanResult {
   quarters: { q: string; text: string }[];
   stops: string[];
   risks: string[];
+  stopStartContinue?: StopStartContinue;
   engine: 'claude' | 'local';
   createdAt: number;
 }
@@ -85,6 +103,7 @@ export interface Session {
   email: string;
   name: string;
   userHash: string;
+  token: string;
   loginAt: number;
 }
 
@@ -92,4 +111,5 @@ export interface Account {
   email: string;
   name: string;
   userHash: string;
+  createdAt?: number;
 }

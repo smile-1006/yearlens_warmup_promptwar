@@ -3,6 +3,8 @@ import type { YearRecord, Correction } from './types';
 export interface MonthStats {
   month: string;
   entries: number;
+  meetings: number;
+  meetingHours: number;
   avgMood?: number;
   avgEnergy?: number;
   avgSleep?: number;
@@ -13,18 +15,48 @@ export interface MonthStats {
   drainScore?: number;
 }
 
+export interface CategorySpendItem {
+  category: string;
+  spend: number;
+  count: number;
+}
+
+export interface ProjectHoursItem {
+  project: string;
+  hours: number;
+  entries: number;
+  avgMood?: number;
+}
+
+export interface SleepMoodPoint {
+  id: string;
+  csvRow?: number;
+  date: string;
+  sleep: number;
+  mood: number;
+  energy?: number;
+  description: string;
+  private: boolean;
+}
+
 export function monthsCovered(records: YearRecord[]): string[] {
-  return [...new Set(records.map((r) => r.date.slice(0, 7)))].sort();
+  const set = new Set<string>();
+  for (const r of records) set.add(r.date.slice(0, 7));
+  return [...set].sort();
 }
 
 export function avg(nums: number[]): number | undefined {
   if (nums.length === 0) return undefined;
-  return nums.reduce((a, b) => a + b, 0) / nums.length;
+  let total = 0;
+  for (const n of nums) total += n;
+  return total / nums.length;
 }
 
 export function sum(nums: number[]): number | undefined {
   if (nums.length === 0) return undefined;
-  return nums.reduce((a, b) => a + b, 0);
+  let total = 0;
+  for (const n of nums) total += n;
+  return total;
 }
 
 export function isExercise(r: YearRecord): boolean {
@@ -35,41 +67,177 @@ export function isExercise(r: YearRecord): boolean {
 }
 
 export function isWork(r: YearRecord): boolean {
-  return r.source === 'project_log' || ['work', 'meeting'].includes(r.category.toLowerCase());
+  const cat = r.category.toLowerCase();
+  return r.source.toLowerCase() === 'project_log' || cat === 'work' || cat === 'meeting';
+}
+
+export function isMeeting(r: YearRecord): boolean {
+  return r.source.toLowerCase() === 'calendar' || r.category.toLowerCase() === 'meeting';
 }
 
 export function isFoodDelivery(r: YearRecord): boolean {
   return r.category.toLowerCase() === 'food_delivery';
 }
 
+interface MonthAcc {
+  entries: number;
+  meetings: number;
+  meetingHours: number;
+  moodSum: number;
+  moodCount: number;
+  energySum: number;
+  energyCount: number;
+  sleepSum: number;
+  sleepCount: number;
+  hoursSum: number;
+  hoursCount: number;
+  spendSum: number;
+  spendCount: number;
+  deliverySum: number;
+  deliveryCount: number;
+  exerciseSessions: number;
+}
+
+/** Single-pass O(n) monthly aggregation across all records. */
 export function monthlyStats(records: YearRecord[]): MonthStats[] {
-  const byMonth = new Map<string, YearRecord[]>();
+  const map = new Map<string, MonthAcc>();
   for (const r of records) {
     const m = r.date.slice(0, 7);
-    if (!byMonth.has(m)) byMonth.set(m, []);
-    byMonth.get(m)!.push(r);
+    let acc = map.get(m);
+    if (!acc) {
+      acc = {
+        entries: 0,
+        meetings: 0,
+        meetingHours: 0,
+        moodSum: 0,
+        moodCount: 0,
+        energySum: 0,
+        energyCount: 0,
+        sleepSum: 0,
+        sleepCount: 0,
+        hoursSum: 0,
+        hoursCount: 0,
+        spendSum: 0,
+        spendCount: 0,
+        deliverySum: 0,
+        deliveryCount: 0,
+        exerciseSessions: 0,
+      };
+      map.set(m, acc);
+    }
+    acc.entries += 1;
+    if (isMeeting(r)) {
+      acc.meetings += 1;
+      if (r.hours != null) acc.meetingHours += r.hours;
+    }
+    if (r.mood != null) {
+      acc.moodSum += r.mood;
+      acc.moodCount += 1;
+    }
+    if (r.energy != null) {
+      acc.energySum += r.energy;
+      acc.energyCount += 1;
+    }
+    if (r.sleep_hours != null) {
+      acc.sleepSum += r.sleep_hours;
+      acc.sleepCount += 1;
+    }
+    if (isWork(r) && r.hours != null) {
+      acc.hoursSum += r.hours;
+      acc.hoursCount += 1;
+    }
+    if (r.spend_inr != null) {
+      acc.spendSum += r.spend_inr;
+      acc.spendCount += 1;
+      if (isFoodDelivery(r)) {
+        acc.deliverySum += r.spend_inr;
+        acc.deliveryCount += 1;
+      }
+    }
+    if (isExercise(r)) {
+      acc.exerciseSessions += 1;
+    }
   }
-  const out: MonthStats[] = [];
-  for (const [month, rows] of [...byMonth.entries()].sort()) {
-    const moods = rows.map((r) => r.mood).filter((v): v is number => v != null);
-    const energies = rows.map((r) => r.energy).filter((v): v is number => v != null);
-    const sleeps = rows.map((r) => r.sleep_hours).filter((v): v is number => v != null);
-    const hours = rows.map((r) => (isWork(r) ? r.hours : undefined)).filter((v): v is number => v != null);
-    const spends = rows.map((r) => r.spend_inr).filter((v): v is number => v != null);
-    const delivery = rows.filter(isFoodDelivery).map((r) => r.spend_inr).filter((v): v is number => v != null);
-    out.push({
+
+  return [...map.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, acc]) => ({
       month,
-      entries: rows.length,
-      avgMood: avg(moods),
-      avgEnergy: avg(energies),
-      avgSleep: avg(sleeps),
-      totalHours: sum(hours),
-      totalSpend: sum(spends),
-      deliverySpend: sum(delivery),
-      exerciseSessions: rows.filter(isExercise).length,
-    });
+      entries: acc.entries,
+      meetings: acc.meetings,
+      meetingHours: acc.meetingHours,
+      avgMood: acc.moodCount > 0 ? acc.moodSum / acc.moodCount : undefined,
+      avgEnergy: acc.energyCount > 0 ? acc.energySum / acc.energyCount : undefined,
+      avgSleep: acc.sleepCount > 0 ? acc.sleepSum / acc.sleepCount : undefined,
+      totalHours: acc.hoursCount > 0 ? acc.hoursSum : undefined,
+      totalSpend: acc.spendCount > 0 ? acc.spendSum : undefined,
+      deliverySpend: acc.deliveryCount > 0 ? acc.deliverySum : undefined,
+      exerciseSessions: acc.exerciseSessions,
+    }));
+}
+
+export function categorySpend(records: YearRecord[]): CategorySpendItem[] {
+  const map = new Map<string, { spend: number; count: number }>();
+  for (const r of records) {
+    if (r.spend_inr == null || r.spend_inr <= 0) continue;
+    const cat = r.category || 'uncategorised';
+    const cur = map.get(cat);
+    if (cur) {
+      cur.spend += r.spend_inr;
+      cur.count += 1;
+    } else {
+      map.set(cat, { spend: r.spend_inr, count: 1 });
+    }
   }
-  return out;
+  return [...map.entries()]
+    .map(([category, v]) => ({ category, spend: Math.round(v.spend), count: v.count }))
+    .sort((a, b) => b.spend - a.spend);
+}
+
+export function projectHours(records: YearRecord[]): ProjectHoursItem[] {
+  const map = new Map<string, { hours: number; entries: number; moodSum: number; moodCount: number }>();
+  for (const r of records) {
+    const project = r.project?.trim();
+    if (!project) continue;
+    let cur = map.get(project);
+    if (!cur) {
+      cur = { hours: 0, entries: 0, moodSum: 0, moodCount: 0 };
+      map.set(project, cur);
+    }
+    cur.entries += 1;
+    if (r.hours != null) cur.hours += r.hours;
+    if (r.mood != null) {
+      cur.moodSum += r.mood;
+      cur.moodCount += 1;
+    }
+  }
+  return [...map.entries()]
+    .map(([project, v]) => ({
+      project,
+      hours: Math.round(v.hours * 10) / 10,
+      entries: v.entries,
+      avgMood: v.moodCount > 0 ? Math.round((v.moodSum / v.moodCount) * 10) / 10 : undefined,
+    }))
+    .sort((a, b) => b.hours - a.hours);
+}
+
+export function sleepMoodPoints(records: YearRecord[]): SleepMoodPoint[] {
+  const pts: SleepMoodPoint[] = [];
+  for (const r of records) {
+    if (r.sleep_hours != null && r.mood != null) {
+      pts.push({
+        id: r.id,
+        csvRow: r.csvRow,
+        date: r.date,
+        sleep: r.sleep_hours,
+        mood: r.mood,
+        energy: r.energy,
+        description: r.description,
+        private: r.private,
+      });
+    }
+  }
+  return pts;
 }
 
 function zscores(values: (number | undefined)[]): (number | undefined)[] {
@@ -86,24 +254,53 @@ export function computeDrainScores(stats: MonthStats[]): void {
   const zEnergy = zscores(stats.map((s) => s.avgEnergy));
   const zSleep = zscores(stats.map((s) => s.avgSleep));
   const zHours = zscores(stats.map((s) => s.totalHours));
-  stats.forEach((s, i) => {
-    const parts = [zMood[i] != null ? -zMood[i]! : undefined, zEnergy[i] != null ? -zEnergy[i]! : undefined,
-      zSleep[i] != null ? -zSleep[i]! : undefined, zHours[i]];
-    const used = parts.filter((v): v is number => v != null);
-    if (used.length > 0) s.drainScore = used.reduce((a, b) => a + b, 0);
-  });
+  for (let i = 0; i < stats.length; i++) {
+    const parts = [
+      zMood[i] != null ? -zMood[i]! : undefined,
+      zEnergy[i] != null ? -zEnergy[i]! : undefined,
+      zSleep[i] != null ? -zSleep[i]! : undefined,
+      zHours[i],
+    ];
+    let total = 0;
+    let count = 0;
+    for (const p of parts) {
+      if (p != null) {
+        total += p;
+        count += 1;
+      }
+    }
+    if (count > 0) stats[i].drainScore = total;
+  }
 }
 
 export function correlation(xs: (number | undefined)[], ys: (number | undefined)[]): number | undefined {
-  const pairs = xs.map((x, i) => [x, ys[i]] as const).filter(([x, y]) => x != null && y != null) as [number, number][];
+  const pairs: [number, number][] = [];
+  const len = Math.min(xs.length, ys.length);
+  for (let i = 0; i < len; i++) {
+    const x = xs[i];
+    const y = ys[i];
+    if (x != null && y != null && Number.isFinite(x) && Number.isFinite(y)) {
+      pairs.push([x, y]);
+    }
+  }
   if (pairs.length < 3) return undefined;
-  const mx = pairs.reduce((a, [x]) => a + x, 0) / pairs.length;
-  const my = pairs.reduce((a, [, y]) => a + y, 0) / pairs.length;
-  let sxy = 0, sxx = 0, syy = 0;
+  let mx = 0;
+  let my = 0;
   for (const [x, y] of pairs) {
-    sxy += (x - mx) * (y - my);
-    sxx += (x - mx) ** 2;
-    syy += (y - my) ** 2;
+    mx += x;
+    my += y;
+  }
+  mx /= pairs.length;
+  my /= pairs.length;
+  let sxy = 0;
+  let sxx = 0;
+  let syy = 0;
+  for (const [x, y] of pairs) {
+    const dx = x - mx;
+    const dy = y - my;
+    sxy += dx * dy;
+    sxx += dx * dx;
+    syy += dy * dy;
   }
   if (sxx === 0 || syy === 0) return undefined;
   return sxy / Math.sqrt(sxx * syy);
@@ -117,11 +314,20 @@ export function isTurningRecord(r: YearRecord): boolean {
 }
 
 export function drainEvidence(records: YearRecord[], month: string): YearRecord[] {
-  return records
-    .filter((r) => r.date.startsWith(month))
-    .filter((r) => (r.mood != null && r.mood <= 2) || (r.energy != null && r.energy <= 2) ||
-      (r.sleep_hours != null && r.sleep_hours < 5.5) || DRAIN_WORDS.test(r.description))
-    .slice(0, 6);
+  const out: YearRecord[] = [];
+  for (const r of records) {
+    if (!r.date.startsWith(month)) continue;
+    if (
+      (r.mood != null && r.mood <= 2) ||
+      (r.energy != null && r.energy <= 2) ||
+      (r.sleep_hours != null && r.sleep_hours < 5.5) ||
+      DRAIN_WORDS.test(r.description)
+    ) {
+      out.push(r);
+      if (out.length >= 6) break;
+    }
+  }
+  return out;
 }
 
 export interface CorrectionEffect {
@@ -129,38 +335,79 @@ export interface CorrectionEffect {
   note: string;
 }
 
+const MONTH_INDEX: Record<string, number> = {
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+  july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
+};
+
 // Corrections containing a date range or month name exclude matching records.
 export function applyCorrections(records: YearRecord[], corrections: Correction[]): CorrectionEffect | null {
   if (corrections.length === 0) return null;
   const excluded = new Set<string>();
   const applied: string[] = [];
+  const defaultYear = records.length > 0 ? records[0].date.slice(0, 4) : '2026';
+
   for (const c of corrections) {
     const text = c.text.toLowerCase();
     let matched = false;
-    // date range: "March 22-24", "22-24 March", "Mar 22 to Mar 24"
     const range1 = text.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|to|–)\s*(\d{1,2})(?:st|nd|rd|th)?/);
     const range2 = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|to|–)\s*(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)/);
-    const months: Record<string, number> = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
-    let mm = 0, d1 = 0, d2 = 0;
-    if (range1) { mm = months[range1[1]]; d1 = +range1[2]; d2 = +range1[3]; matched = true; }
-    else if (range2) { mm = months[range2[3]]; d1 = +range2[1]; d2 = +range2[2]; matched = true; }
-    else {
-      const monthName = Object.keys(months).find((m) => text.includes(m));
-      if (monthName) { mm = months[monthName]; matched = true; d1 = 1; d2 = 31; }
+    const single1 = text.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?\b/);
+    const single2 = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)/);
+    let mm = 0;
+    let d1 = 0;
+    let d2 = 0;
+    let explicitDay = false;
+    if (range1) {
+      mm = MONTH_INDEX[range1[1]];
+      d1 = +range1[2];
+      d2 = +range1[3];
+      matched = true;
+      explicitDay = true;
+    } else if (range2) {
+      mm = MONTH_INDEX[range2[3]];
+      d1 = +range2[1];
+      d2 = +range2[2];
+      matched = true;
+      explicitDay = true;
+    } else if (single1) {
+      mm = MONTH_INDEX[single1[1]];
+      d1 = +single1[2];
+      d2 = +single1[2];
+      matched = true;
+      explicitDay = true;
+    } else if (single2) {
+      mm = MONTH_INDEX[single2[2]];
+      d1 = +single2[1];
+      d2 = +single2[1];
+      matched = true;
+      explicitDay = true;
+    } else {
+      const monthName = Object.keys(MONTH_INDEX).find((m) => text.includes(m));
+      if (monthName) {
+        mm = MONTH_INDEX[monthName];
+        matched = true;
+        d1 = 1;
+        d2 = 31;
+      }
     }
     if (matched && mm > 0) {
-      const month = `2026-${String(mm).padStart(2, '0')}`;
+      const beforeSize = excluded.size;
+      const monthSuffix = `-${String(mm).padStart(2, '0')}`;
       const topic = extractTopic(c.text);
-      for (const r of records) {
-        if (!r.date.startsWith(month)) continue;
-        if (d1 > 0) {
-          const day = Number(r.date.slice(8));
-          if (day < Math.min(d1, d2) || day > Math.max(d1, d2)) continue;
-        }
-        if (topic && !(r.description.toLowerCase().includes(topic) || r.category.toLowerCase().includes(topic))) continue;
+      const inWindow = records.filter((r) => {
+        if (!r.date.slice(4, 7).startsWith(monthSuffix) && !r.date.startsWith(`${defaultYear}${monthSuffix}`)) return false;
+        const day = Number(r.date.slice(8));
+        return day >= Math.min(d1, d2) && day <= Math.max(d1, d2);
+      });
+      const topicMatches = topic
+        ? inWindow.filter((r) => r.description.toLowerCase().includes(topic) || r.category.toLowerCase().includes(topic))
+        : inWindow;
+      const chosen = topicMatches.length > 0 ? topicMatches : explicitDay ? inWindow : [];
+      for (const r of chosen) {
         excluded.add(r.id);
       }
-      if (excluded.size > 0) applied.push(c.text);
+      if (excluded.size > beforeSize) applied.push(c.text);
     }
   }
   return excluded.size > 0
@@ -169,6 +416,6 @@ export function applyCorrections(records: YearRecord[], corrections: Correction[
 }
 
 function extractTopic(text: string): string {
-  const m = text.match(/was\s+(?:my|a|an)?\s*([a-z\s]{4,40}?)(?:,|\.|not\b|$)/);
-  return m ? m[1].trim().split(/\s+/).slice(-2).join(' ') : '';
+  const m = text.match(/was\s+(?:my|a|an)?\s*([a-z\s]{4,40}?)(?:,|\.|not\b|$)/i);
+  return m ? m[1].trim().toLowerCase().split(/\s+/).slice(-2).join(' ') : '';
 }

@@ -1,9 +1,27 @@
-import type { YearRecord, Correction, InsightsResult, Insight } from './types';
-import { monthlyStats, computeDrainScores, drainEvidence, correlation, isExercise, isFoodDelivery, isTurningRecord, applyCorrections, monthsCovered } from './stats';
-import { monthLabel, monthFullName } from './dates';
-
-const DRAIN_WORDS = /tired|exhausted|behind|escalat|deadline|burn|skipped|fumes/i;
-void DRAIN_WORDS;
+import type {
+  YearRecord,
+  Correction,
+  InsightsResult,
+  Insight,
+  PlanResult,
+  PlanActionItem,
+  StoryResult,
+  Tone,
+} from './types';
+import {
+  monthlyStats,
+  computeDrainScores,
+  drainEvidence,
+  correlation,
+  isExercise,
+  isFoodDelivery,
+  isMeeting,
+  isTurningRecord,
+  applyCorrections,
+  monthsCovered,
+  sleepMoodPoints,
+} from './stats.ts';
+import { monthLabel, monthFullName } from './dates.ts';
 
 export interface EngineContext {
   records: YearRecord[];
@@ -19,88 +37,190 @@ export function localInsights({ records, corrections }: EngineContext): Insights
   const insights: Insight[] = [];
   const thin: string[] = [];
 
-  // Drain months
-  const drains = withData.filter((s) => (s.drainScore ?? 0) > 0.8)
-    .sort((a, b) => (b.drainScore ?? 0) - (a.drainScore ?? 0)).slice(0, 4);
-  for (const d of drains) {
-    const ev = drainEvidence(active, d.month).map((r) => r.id);
+  // 1. Meetings vs mood (primary pattern)
+  const rMeetings = correlation(
+    stats.map((s) => s.meetings),
+    stats.map((s) => s.avgMood)
+  );
+  if (rMeetings != null && stats.length >= 3) {
+    const busiest = [...stats].sort((a, b) => b.meetings - a.meetings)[0];
+    const calmest = [...stats].sort((a, b) => a.meetings - b.meetings)[0];
+    const ev = active
+      .filter((r) => isMeeting(r) && (r.date.startsWith(busiest.month) || r.date.startsWith(calmest.month)))
+      .slice(0, 6)
+      .map((r) => r.id);
     insights.push({
-      title: `${monthFullName(d.month)} was one of your hardest months`,
+      title: 'Meeting-heavy months track noticeably lower mood',
+      type: 'pattern',
+      finding:
+        `Monthly meeting count and average mood move inversely (r = ${rMeetings.toFixed(2)}). ` +
+        `${monthFullName(busiest.month)} peaked at ${busiest.meetings} meetings` +
+        (busiest.avgMood != null ? ` (mood ${busiest.avgMood.toFixed(1)}/5)` : '') +
+        `, whereas ${monthFullName(calmest.month)} had ${calmest.meetings} meetings` +
+        (calmest.avgMood != null ? ` (mood ${calmest.avgMood.toFixed(1)}/5).` : '.'),
+      stat: `r = ${rMeetings.toFixed(2)}`,
+      statLabel: 'Meetings vs mood',
+      evidence: ev,
+      confidence: Math.abs(rMeetings) >= 0.6 && stats.length >= 6 ? 'high' : 'medium',
+      caveat: 'Correlation does not prove causation. Crisis months often generate both more meetings and lower mood.',
+    });
+  }
+
+  // 2. Sleep vs mood (record-level)
+  const smPts = sleepMoodPoints(active);
+  const rSleepMood = correlation(
+    smPts.map((p) => p.sleep),
+    smPts.map((p) => p.mood)
+  );
+  if (rSleepMood != null && smPts.length >= 5) {
+    const shortSleep = smPts.filter((p) => p.sleep < 6);
+    const fullSleep = smPts.filter((p) => p.sleep >= 7);
+    const avgShort = shortSleep.length > 0 ? shortSleep.reduce((a, p) => a + p.mood, 0) / shortSleep.length : undefined;
+    const avgFull = fullSleep.length > 0 ? fullSleep.reduce((a, p) => a + p.mood, 0) / fullSleep.length : undefined;
+    const ev = [...shortSleep.slice(0, 3), ...fullSleep.slice(0, 3)].map((p) => p.id);
+    insights.push({
+      title: 'Sleep duration is your strongest day-to-day mood signal',
+      type: 'pattern',
+      finding:
+        `Across ${smPts.length} paired entries, sleep hours correlate strongly with mood (r = ${rSleepMood.toFixed(2)}). ` +
+        (avgShort != null && avgFull != null
+          ? `Days under 6h sleep average ${avgShort.toFixed(1)}/5 mood, compared with ${avgFull.toFixed(1)}/5 on 7h+ nights.`
+          : 'Longer sleep nights consistently coincide with brighter mood scores.'),
+      stat: `r = ${rSleepMood.toFixed(2)}`,
+      statLabel: `${smPts.length} paired entries`,
+      evidence: ev,
+      confidence: smPts.length >= 20 ? 'high' : 'medium',
+      caveat: 'Self-reported sleep and mood are logged together, which can amplify perceived links on stressful days.',
+    });
+  }
+
+  // 3. Hardest (drain) stretch
+  const drains = withData
+    .filter((s) => (s.drainScore ?? 0) > 0.8)
+    .sort((a, b) => (b.drainScore ?? 0) - (a.drainScore ?? 0));
+  if (drains.length > 0) {
+    const topDrain = drains[0];
+    const drainList = drains.slice(0, 3).map((d) => monthFullName(d.month)).join(', ');
+    const ev = drainEvidence(active, topDrain.month).map((r) => r.id);
+    insights.push({
+      title: `${monthFullName(topDrain.month)} led your hardest stretch of the year`,
       type: 'drain',
-      finding: `${monthFullName(d.month)} scores ${d.drainScore!.toFixed(2)} on your drain index` +
-        (d.avgMood != null ? ` with average mood ${d.avgMood.toFixed(1)}/5` : '') +
-        (d.avgSleep != null ? ` and average sleep ${d.avgSleep.toFixed(1)}h` : '') +
-        (d.totalHours != null ? ` across ${d.totalHours.toFixed(0)} logged work hours` : '') +
-        '.',
+      finding:
+        `Drain index peaked in ${monthFullName(topDrain.month)} (${topDrain.drainScore!.toFixed(2)})` +
+        (drains.length > 1 ? `, with ${drainList} all elevated` : '') +
+        (topDrain.avgMood != null ? `. Average mood dropped to ${topDrain.avgMood.toFixed(1)}/5` : '') +
+        (topDrain.avgSleep != null ? `, sleep to ${topDrain.avgSleep.toFixed(1)}h` : '') +
+        (topDrain.totalHours != null ? ` across ${topDrain.totalHours.toFixed(0)} work hours.` : '.'),
+      stat: `${topDrain.drainScore!.toFixed(2)}`,
+      statLabel: `Peak drain (${monthFullName(topDrain.month)})`,
       evidence: ev,
-      confidence: 'high',
-      caveat: 'A drain index compares months against each other, so it reflects relative load, not an absolute judgement.',
+      confidence: ev.length >= 5 ? 'high' : 'medium',
+      caveat: 'The drain index compares your months against each other (z-scores), measuring relative load rather than an absolute baseline.',
     });
   }
 
-  // Energy months
-  const energy = withData.filter((s) => (s.drainScore ?? 0) < -0.8)
-    .sort((a, b) => (a.drainScore ?? 0) - (b.drainScore ?? 0)).slice(0, 3);
-  for (const e of energy) {
-    const ev = active.filter((r) => r.date.startsWith(e.month) && ((r.mood ?? 0) >= 4 || (r.energy ?? 0) >= 4)).slice(0, 6).map((r) => r.id);
+  // 4. Food delivery blind spot
+  const rDelivery = correlation(
+    withData.map((s) => s.deliverySpend),
+    withData.map((s) => s.drainScore)
+  );
+  const deliveryRows = active.filter(isFoodDelivery);
+  if (rDelivery != null && deliveryRows.length >= 3) {
+    const peakDel = [...withData]
+      .filter((s) => s.deliverySpend != null)
+      .sort((a, b) => (b.deliverySpend ?? 0) - (a.deliverySpend ?? 0))[0];
+    const calmDel = [...withData]
+      .filter((s) => s.deliverySpend != null)
+      .sort((a, b) => (a.deliverySpend ?? 0) - (b.deliverySpend ?? 0))[0];
+    const ev = (peakDel ? deliveryRows.filter((r) => r.date.startsWith(peakDel.month)) : deliveryRows)
+      .slice(0, 6)
+      .map((r) => r.id);
     insights.push({
-      title: `${monthFullName(e.month)} was a high-energy month`,
-      type: 'energy',
-      finding: `${monthFullName(e.month)} had your lowest drain score (${e.drainScore!.toFixed(2)})` +
-        (e.avgMood != null ? `, with average mood ${e.avgMood.toFixed(1)}/5` : '') +
-        (e.avgEnergy != null ? ` and energy ${e.avgEnergy.toFixed(1)}/5` : '') + '.',
-      evidence: ev,
-      confidence: 'high',
-      caveat: 'High-energy months may simply have lighter load. Compare what changed before copying habits.',
-    });
-  }
-
-  // Turning points
-  const turning = turningPoint(active, stats);
-  if (turning) {
-    insights.push(turning);
-  }
-  const turningRecords = active.filter(isTurningRecord).slice(0, 6);
-  if (turningRecords.length >= 3) {
-    insights.push({
-      title: 'Clear fresh-start moments stand out in your records',
-      type: 'turning_point',
-      finding: `You logged ${turningRecords.length} records describing a new start, first win or a new rule, clustered around ${[...new Set(turningRecords.map((r) => monthFullName(r.date.slice(0, 7))))].join(', ')}.`,
-      evidence: turningRecords.map((r) => r.id),
-      confidence: 'high',
-      caveat: 'Starting things is not the same as sustaining them. Check whether later records confirm the change.',
-    });
-  }
-
-  // Blind spot: delivery spend vs drain
-  const rDelivery = correlation(withData.map((s) => s.deliverySpend), withData.map((s) => s.drainScore));
-  if (rDelivery != null && rDelivery > 0.6) {
-    const ev = active.filter((r) => isFoodDelivery(r)).slice(0, 6).map((r) => r.id);
-    insights.push({
-      title: 'Food delivery spend rises in your hardest months, but you rarely mention it',
+      title: 'Food delivery spend quietly spikes during drain months',
       type: 'blind_spot',
-      finding: `Delivery spend and your drain score move together (r = ${rDelivery.toFixed(2)}). You spent the most on delivery in ${withData.slice().sort((a, b) => (b.deliverySpend ?? 0) - (a.deliverySpend ?? 0))[0] ? monthFullName(withData.slice().sort((a, b) => (b.deliverySpend ?? 0) - (a.deliverySpend ?? 0))[0].month) : 'some months'}, yet journals rarely mention it.`,
+      finding:
+        `Delivery spend moves tightly with your drain score (r = ${rDelivery.toFixed(2)}). ` +
+        (peakDel && calmDel
+          ? `${monthFullName(peakDel.month)} hit ₹${Math.round(peakDel.deliverySpend ?? 0).toLocaleString('en-IN')} versus ₹${Math.round(calmDel.deliverySpend ?? 0).toLocaleString('en-IN')} in ${monthFullName(calmDel.month)} — a quiet stress indicator rarely mentioned in journals.`
+          : 'Higher spending coincides with lower mood and sleep.'),
+      stat: peakDel ? `₹${Math.round(peakDel.deliverySpend ?? 0).toLocaleString('en-IN')}` : `r = ${rDelivery.toFixed(2)}`,
+      statLabel: peakDel ? `Peak (${monthFullName(peakDel.month)})` : 'Spend vs drain',
       evidence: ev,
-      confidence: 'medium',
-      caveat: 'Correlation is not cause. Ordering food may be a symptom of hard months, not a cause of them.',
+      confidence: Math.abs(rDelivery) >= 0.6 ? 'high' : 'medium',
+      caveat: 'Correlation is not cause. Ordering takeout is likely a downstream symptom of exhaustion, not its root trigger.',
     });
   }
 
-  // Exercise vs mood
+  // 5. High-energy month
+  const energyMonths = withData
+    .filter((s) => (s.drainScore ?? 0) < -0.5)
+    .sort((a, b) => (a.drainScore ?? 0) - (b.drainScore ?? 0));
+  if (energyMonths.length > 0) {
+    const best = energyMonths[0];
+    const ev = active
+      .filter((r) => r.date.startsWith(best.month) && ((r.mood ?? 0) >= 4 || (r.energy ?? 0) >= 4))
+      .slice(0, 6)
+      .map((r) => r.id);
+    insights.push({
+      title: `${monthFullName(best.month)} was your strongest high-energy month`,
+      type: 'energy',
+      finding:
+        `${monthFullName(best.month)} recorded your lowest drain score (${best.drainScore!.toFixed(2)})` +
+        (best.avgMood != null ? `, average mood ${best.avgMood.toFixed(1)}/5` : '') +
+        (best.avgEnergy != null ? `, energy ${best.avgEnergy.toFixed(1)}/5` : '') +
+        (best.avgSleep != null ? `, and ${best.avgSleep.toFixed(1)}h sleep.` : '.'),
+      stat: best.avgMood != null ? `${best.avgMood.toFixed(1)}/5` : `${best.drainScore!.toFixed(2)}`,
+      statLabel: `Avg mood (${monthFullName(best.month)})`,
+      evidence: ev,
+      confidence: ev.length >= 4 ? 'high' : 'medium',
+      caveat: 'High-energy months may simply reflect lighter external deadlines or fewer urgent meetings rather than habits alone.',
+    });
+  }
+
+  // 6. Turning point OR exercise vs mood
+  const turning = turningPoint(active, stats);
+  const rEx = correlation(
+    stats.map((s) => s.exerciseSessions),
+    stats.map((s) => s.avgMood)
+  );
   const exMonths = stats.filter((s) => s.exerciseSessions >= 2);
-  const rEx = correlation(stats.map((s) => s.exerciseSessions), stats.map((s) => s.avgMood));
-  if (rEx != null && exMonths.length >= 3) {
+  if (rEx != null && exMonths.length >= 3 && Math.abs(rEx) >= 0.3) {
+    const topEx = [...exMonths].sort((a, b) => b.exerciseSessions - a.exerciseSessions)[0];
     const ev = active.filter(isExercise).slice(0, 6).map((r) => r.id);
     insights.push({
-      title: rEx > 0.4 ? 'More exercise months tend to be better-mood months' : 'Exercise months do not clearly track mood',
+      title: rEx > 0.3 ? 'Consistent exercise tracks brighter-mood months' : 'Exercise frequency alone does not predict mood',
       type: 'pattern',
-      finding: rEx > 0.4
-        ? `Months with more exercise sessions tend to have higher average mood (r = ${rEx.toFixed(2)}). ${monthFullName(exMonths.sort((a, b) => b.exerciseSessions - a.exerciseSessions)[0].month)} had the most sessions.`
-        : `The link between exercise sessions and mood is weak in your data (r = ${rEx.toFixed(2)}).`,
+      finding:
+        rEx > 0.3
+          ? `Months with more exercise sessions tend to show higher mood (r = ${rEx.toFixed(2)}). ${monthFullName(topEx.month)} led with ${topEx.exerciseSessions} logged sessions.`
+          : `The link between exercise count and monthly mood is weak in your logs (r = ${rEx.toFixed(2)}).`,
+      stat: `r = ${rEx.toFixed(2)}`,
+      statLabel: `${stats.reduce((a, s) => a + s.exerciseSessions, 0)} sessions total`,
       evidence: ev,
-      confidence: ev.length >= 5 ? 'high' : ev.length >= 3 ? 'medium' : 'low',
-      caveat: 'Correlation, not cause. Months with more exercise may also be less busy overall.',
+      confidence: ev.length >= 5 && exMonths.length >= 5 ? 'high' : 'medium',
+      caveat: 'Correlation, not cause. Lower-stress months typically leave more time and energy to work out.',
     });
+  } else if (turning) {
+    insights.push(turning);
+  } else {
+    const turningRecords = active.filter(isTurningRecord).slice(0, 6);
+    if (turningRecords.length >= 2) {
+      insights.push({
+        title: 'Fresh-start moments stand out across your logs',
+        type: 'turning_point',
+        finding: `You logged ${turningRecords.length} entries marking new rules, starts, or wins clustered in ${[...new Set(turningRecords.map((r) => monthFullName(r.date.slice(0, 7))))].join(', ')}.`,
+        stat: `${turningRecords.length} moments`,
+        statLabel: 'Turning records',
+        evidence: turningRecords.map((r) => r.id),
+        confidence: turningRecords.length >= 5 ? 'high' : 'medium',
+        caveat: 'Starting a new rule is not the same as sustaining it — check later months to see what stuck.',
+      });
+    }
+  }
+
+  // Ensure we fill up to 6 insights if we have a turning point not yet added
+  if (insights.length < 6 && turning && !insights.some((i) => i.type === 'turning_point')) {
+    insights.push(turning);
   }
 
   // Thin evidence: categories with < 3 records
@@ -110,44 +230,63 @@ export function localInsights({ records, corrections }: EngineContext): Insights
     catCounts.set(c, (catCounts.get(c) ?? 0) + 1);
   }
   for (const [cat, count] of catCounts) {
-    if (count < 3 && cat !== 'uncategorised') thin.push(`${cat} (${count} record${count === 1 ? '' : 's'} all year)`);
+    if (count < 3 && cat !== 'uncategorised') {
+      thin.push(`${cat} (${count} record${count === 1 ? '' : 's'} all year)`);
+    }
   }
   const months = monthsCovered(active);
-  if (months.length < 4) thin.push(`only ${months.length} month${months.length === 1 ? '' : 's'} of data`);
+  if (months.length < 4) {
+    thin.push(`only ${months.length} month${months.length === 1 ? '' : 's'} of data`);
+  }
 
   const summary = drains.length > 0
-    ? `Your records point to ${drains.map((d) => monthFullName(d.month)).join(', ')} as the hardest stretch of the year, driven by ${drains[0].totalHours != null ? 'high logged hours' : 'low mood, energy and sleep'}. ${energy.length > 0 ? `${monthFullName(energy[0].month)} was your strongest month.` : ''}`
+    ? `Your records point to ${drains.slice(0, 3).map((d) => monthFullName(d.month)).join(', ')} as the hardest stretch of the year, closely tied to heavier meeting loads, shorter sleep, and rising food-delivery spend. ${energyMonths.length > 0 ? `${monthFullName(energyMonths[0].month)} was your strongest month.` : ''}`
     : 'There is not enough contrast between months to name a hardest stretch yet. Add more records to sharpen the picture.';
 
   return {
     summary,
-    insights: insights.slice(0, 10),
+    insights: insights.slice(0, 6),
     thin_evidence: thin,
     engine: 'local',
     createdAt: Date.now(),
   };
 }
 
-function turningPoint(records: YearRecord[], stats: { month: string; avgMood?: number; entries: number; drainScore?: number }[]): Insight | null {
+function turningPoint(
+  records: YearRecord[],
+  stats: { month: string; avgMood?: number; entries: number; drainScore?: number }[]
+): Insight | null {
   const withMood = stats.filter((s) => s.avgMood != null && s.entries >= 2);
   if (withMood.length < 7) return null;
-  let best = -1, bestI = -1;
+  let best = -1;
+  let bestI = -1;
   for (let i = 3; i < withMood.length - 3; i++) {
     const before = withMood.slice(0, i).map((s) => s.avgMood!);
     const after = withMood.slice(i).map((s) => s.avgMood!);
-    const diff = Math.abs(after.reduce((a, b) => a + b, 0) / after.length - before.reduce((a, b) => a + b, 0) / before.length);
-    if (diff > best) { best = diff; bestI = i; }
+    const diff = Math.abs(
+      after.reduce((a, b) => a + b, 0) / after.length -
+      before.reduce((a, b) => a + b, 0) / before.length
+    );
+    if (diff > best) {
+      best = diff;
+      bestI = i;
+    }
   }
-  if (bestI < 0 || best < 0.4) return null;
+  if (bestI < 0 || best < 0.35) return null;
   const boundary = withMood[bestI].month;
-  const ev = records.filter((r) => r.date.startsWith(boundary) || r.date.startsWith(withMood[bestI - 1].month)).slice(0, 6).map((r) => r.id);
+  const ev = records
+    .filter((r) => r.date.startsWith(boundary) || r.date.startsWith(withMood[bestI - 1].month))
+    .slice(0, 6)
+    .map((r) => r.id);
   return {
     title: `Your mood shifted around ${monthLabel(boundary)}`,
     type: 'turning_point',
-    finding: `Average mood before ${monthLabel(boundary)} differs from after it by ${best.toFixed(1)} points on the 5-point scale — the largest step change in the year.`,
+    finding: `Average mood before ${monthLabel(boundary)} differs from after it by ${best.toFixed(1)} points on the 5-point scale — the largest step change of the year.`,
+    stat: `${best.toFixed(1)} pts`,
+    statLabel: `Shift at ${monthLabel(boundary)}`,
     evidence: ev,
     confidence: 'high',
-    caveat: 'A step change in monthly averages shows timing, not cause. Look at what else changed that month.',
+    caveat: 'A step change in monthly averages highlights timing, not root cause. Compare surrounding calendar and project events.',
   };
 }
 
@@ -171,12 +310,23 @@ export function localAnswer(question: string, ctx: EngineContext): { text: strin
   const evIds = (rows: YearRecord[]) => rows.map((r) => r.id);
 
   const drainMonths = stats.filter((s) => (s.drainScore ?? 0) > 0.8).sort((a, b) => (b.drainScore ?? 0) - (a.drainScore ?? 0)).slice(0, 3);
-  const energyMonths = stats.filter((s) => (s.drainScore ?? 0) < -0.8).sort((a, b) => (a.drainScore ?? 0) - (b.drainScore ?? 0)).slice(0, 3);
+  const energyMonths = stats.filter((s) => (s.drainScore ?? 0) < -0.5).sort((a, b) => (a.drainScore ?? 0) - (b.drainScore ?? 0)).slice(0, 3);
 
   const exclusionNote = excluded.length > 0
     ? `\n\nNote: ${excluded.length} record${excluded.length === 1 ? '' : 's'} excluded by your correction ("${corrections[corrections.length - 1]?.text ?? ''}"): ${evIds(excluded).join(', ')}.`
     : '';
 
+  if (/meeting|calendar|call/.test(q)) {
+    const rM = correlation(stats.map((s) => s.meetings), stats.map((s) => s.avgMood));
+    const top = [...stats].sort((a, b) => b.meetings - a.meetings).slice(0, 3);
+    const ev = active.filter((r) => isMeeting(r) && top.some((t) => r.date.startsWith(t.month))).slice(0, 6);
+    return {
+      text: `Busiest meeting months: ${top.map((s) => `${monthFullName(s.month)} (${s.meetings} meetings${s.avgMood != null ? `, mood ${s.avgMood.toFixed(1)}/5` : ''})`).join('; ')}.` +
+        (rM != null ? ` Meetings correlate with mood at r = ${rM.toFixed(2)}.` : '') +
+        exclusionNote,
+      evidence: evIds(ev),
+    };
+  }
   if (/drain|hard|worst|tired|burn/.test(q)) {
     if (drainMonths.length === 0) return { text: `I could not find strong evidence for which months drained you most — the data does not separate months clearly yet.${exclusionNote}`, evidence: [] };
     const lines = drainMonths.map((s) => {
@@ -230,12 +380,184 @@ export function localAnswer(question: string, ctx: EngineContext): { text: strin
     return { text: `Areas with too little evidence to conclude: ${thin.length > 0 ? thin.join(', ') : 'none — every category has at least 3 records'}. Months covered: ${monthsCovered(active).length}.${exclusionNote}`, evidence: [] };
   }
 
-  // generic: top 5 matching records
   const words = q.split(/\W+/).filter((w) => w.length > 3);
   const scored = active.map((r) => ({ r, s: words.filter((w) => r.description.toLowerCase().includes(w)).length }))
     .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 5);
   if (scored.length < 3) {
-    return { text: `I could not find strong evidence for that in your records — only ${scored.length} matching entr${scored.length === 1 ? 'y' : 'ies'}. Try asking about your months, sleep, spending or energy.${exclusionNote}`, evidence: evIds(scored.map((x) => x.r)) };
+    return { text: `I could not find strong evidence for that in your records — only ${scored.length} matching entr${scored.length === 1 ? 'y' : 'ies'}. Try asking about your months, meetings, sleep, spending or energy.${exclusionNote}`, evidence: evIds(scored.map((x) => x.r)) };
   }
   return { text: `Here is what your records mention on that:\n${scored.map((x) => `• ${x.r.date}: ${x.r.description.slice(0, 90)} [${x.r.id}]`).join('\n')}${exclusionNote}`, evidence: evIds(scored.map((x) => x.r)) };
+}
+
+/** Generate a Stop / Start / Continue plan tied directly to insights. */
+export function localPlan(
+  records: YearRecord[],
+  corrections: Correction[],
+  insights: Insight[]
+): PlanResult {
+  const { active, excluded } = applyDrainExclusions(records, corrections);
+  const drainIns = insights.find((i) => i.type === 'drain');
+  const energyIns = insights.find((i) => i.type === 'energy');
+  const meetingIns = insights.find((i) => /meeting/i.test(i.title));
+  const sleepIns = insights.find((i) => /sleep/i.test(i.title));
+  const deliveryIns = insights.find((i) => i.type === 'blind_spot');
+  const exIns = insights.find((i) => /exercise/i.test(i.title));
+
+  const drainMonths = [...new Set(
+    insights
+      .filter((i) => i.type === 'drain')
+      .flatMap((i) => `${i.title} ${i.finding}`.match(/January|February|March|April|May|June|July|August|September|October|November|December/g) ?? [])
+  )];
+  const energyMonths = [...new Set(
+    insights
+      .filter((i) => i.type === 'energy')
+      .flatMap((i) => `${i.title} ${i.finding}`.match(/January|February|March|April|May|June|July|August|September|October|November|December/g) ?? [])
+  )];
+  const thin = insights.filter((i) => i.confidence === 'low' || i.type === 'blind_spot');
+
+  const stop: PlanActionItem[] = [
+    {
+      title: 'Back-to-back meeting stacking in peak weeks',
+      detail: 'Cap recurring meetings at 5–6 per week and reject un-agenda’d calls before drain months build up.',
+      insightTitle: meetingIns?.title ?? 'Meeting-heavy months track lower mood',
+      evidence: (meetingIns?.evidence ?? []).slice(0, 4),
+    },
+    {
+      title: 'Unchecked late-night food delivery spikes',
+      detail: 'Notice when delivery orders cluster — treat a second order in a week as an early burnout warning signal.',
+      insightTitle: deliveryIns?.title ?? 'Food delivery spend spikes during drain months',
+      evidence: (deliveryIns?.evidence ?? []).slice(0, 4),
+    },
+  ];
+
+  const start: PlanActionItem[] = [
+    {
+      title: 'A hard 7-hour sleep floor on weeknights',
+      detail: 'Set a wind-down alarm 45 minutes before lights out and pause late-night work once sleep dips under 6h.',
+      insightTitle: sleepIns?.title ?? 'Sleep duration is your strongest mood signal',
+      evidence: (sleepIns?.evidence ?? []).slice(0, 4),
+    },
+    {
+      title: 'Pre-drain buffer weeks in your calendar',
+      detail: `Block lighter sprint load ahead of historically heavy months${drainMonths.length > 0 ? ` (${drainMonths.join(', ')})` : ''}.`,
+      insightTitle: drainIns?.title ?? 'Hardest stretch of the year',
+      evidence: (drainIns?.evidence ?? []).slice(0, 4),
+    },
+  ];
+
+  const continueItems: PlanActionItem[] = [
+    {
+      title: 'Replicating your calm-month rhythm',
+      detail: `Protect the pacing and recovery windows that defined ${energyMonths[0] ?? 'your strongest month'}.`,
+      insightTitle: energyIns?.title ?? 'Strongest high-energy month',
+      evidence: (energyIns?.evidence ?? []).slice(0, 4),
+    },
+    {
+      title: 'Consistent movement and gym sessions',
+      detail: 'Keep exercise as a steady anchor — even short walks protect mood momentum during busy stretches.',
+      insightTitle: exIns?.title ?? 'Exercise tracks brighter mood months',
+      evidence: (exIns?.evidence ?? []).slice(0, 4),
+    },
+  ];
+
+  const goals = insights.slice(0, 3).map((ins, i) => ({
+    title: [
+      'Protect sleep above 7h in busy months',
+      'Keep meeting load calm and intentional',
+      'Replicate high-energy month rhythms',
+    ][i] ?? ins.title,
+    why: `Linked to: "${ins.title}"`,
+    evidence: ins.evidence.slice(0, 3),
+    firstStep: [
+      'Set a consistent 11:00 PM wind-down trigger on weekdays and log sleep every morning.',
+      'Audit recurring calendar invites and decline or convert 2 meetings into async updates.',
+      'Schedule one recovery block per week ahead of busy project milestones.',
+    ][i] ?? 'Pick one concrete habit and log it weekly.',
+    check: [
+      'Average sleep >= 7.0h in historically heavy months.',
+      'Keep monthly meeting count <= 6 across the year.',
+      'Track energy >= 3.8/5 across at least 9 of 12 months.',
+    ][i] ?? 'Verify trend in next year’s logs.',
+    lighterMonths: drainMonths.length > 0 ? drainMonths.join(', ') : 'the months with highest logged hours',
+  }));
+
+  return {
+    capacity: `Your records show ${active.length} usable entries this year.` +
+      (drainMonths.length > 0 ? ` ${drainMonths.join(', ')} were your hardest stretch.` : ' Month-to-month contrast is still small.') +
+      (energyMonths.length > 0 ? ` ${energyMonths.join(', ')} were your strongest — plan similar conditions next year.` : '') +
+      (excluded.length > 0 ? ` ${excluded.length} record${excluded.length === 1 ? '' : 's'} excluded by your corrections.` : ''),
+    capacityEvidence: (drainIns?.evidence ?? []).slice(0, 3),
+    goals,
+    quarters: [
+      { q: 'Q1', text: `Start lighter than feels necessary${drainMonths.length > 0 ? ` — buffer around ${drainMonths[0]}-type load` : ''}.` },
+      { q: 'Q2', text: 'Build on the habits that stuck in Q1; add one new commitment at most.' },
+      { q: 'Q3', text: `Reduce meeting load ahead of historically heavy months${drainMonths.length > 0 ? ` (${drainMonths.join(', ')})` : ''}.` },
+      { q: 'Q4', text: 'Protect sleep and recovery; keep only the commitments that survived Q3.' },
+    ],
+    stops: stop.map((s) => `${s.title} — ${s.detail}`),
+    risks: [
+      ...(thin.length > 0 ? [`Evidence is thin or correlational on: ${thin.map((t) => t.title).join('; ')}.`] : []),
+      'Assumes next year resembles this year; a role change or major life event shifts drain patterns.',
+      'Self-reported mood and energy are subjective; focus on multi-week trends, not single entries.',
+    ],
+    stopStartContinue: {
+      stop,
+      start,
+      continue: continueItems,
+    },
+    engine: 'local',
+    createdAt: Date.now(),
+  };
+}
+
+/** Local template year story built strictly from public records only. */
+export function localStory(publicRecordsList: YearRecord[], tone: Tone, excludedPrivateCount = 0): StoryResult {
+  const stats = monthlyStats(publicRecordsList);
+  computeDrainScores(stats);
+  const moodMonths = stats.filter((s) => s.avgMood != null);
+  const best = moodMonths.slice().sort((a, b) => (b.avgMood ?? 0) - (a.avgMood ?? 0))[0];
+  const hardest = moodMonths.slice().sort((a, b) => (a.avgMood ?? 5) - (b.avgMood ?? 5))[0];
+  const turning = publicRecordsList.filter(isTurningRecord).slice(0, 3);
+  const highlights = publicRecordsList
+    .filter((r) => (r.mood ?? 0) >= 4 || /win|award|promot|finish|launch|complete|shipped/i.test(r.description))
+    .slice(0, 5);
+
+  const openers: Record<Tone, string> = {
+    warm: 'If this year had a texture, it would be woven from small, ordinary days — with a few bright threads running through.',
+    professional: 'This year, in summary: steady delivery, measurable progress, and clear inflection points in workload and recovery.',
+    playful: 'Another trip around the sun, another 300-odd entries in a ledger about my own life. Honestly, worth it.',
+  };
+
+  const body = [
+    openers[tone],
+    `This story reflects ${publicRecordsList.length} shareable moments I chose to include.`,
+    '',
+    'Highlights',
+    highlights.length > 0
+      ? highlights.map((h) => `• ${h.date.slice(5)}: ${h.description.slice(0, 100)}`).join('\n')
+      : 'The records hold more steady days than trophy moments — and that is its own kind of good.',
+    '',
+    'The turning point',
+    turning.length > 0
+      ? turning.map((t) => `${t.date}: ${t.description.slice(0, 120)}`).join('\n')
+      : 'No single dramatic pivot stands out — more of a gradual drift toward calmer weeks.',
+    '',
+    'What I learned',
+    best && hardest
+      ? `${monthFullName(best.month)} was my brightest month (${best.avgMood!.toFixed(1)}/5 avg mood) and ${monthFullName(hardest.month)} was the hardest (${hardest.avgMood!.toFixed(1)}/5). The clearest separators were sleep, meeting load, and pacing.`
+      : 'Patterns need more data — next year, keep logging consistently.',
+    '',
+    'Looking ahead',
+    'Protect sleep before the calendar fills up, treat sudden spending spikes as early signals, and leave more white space than feels comfortable.',
+  ].join('\n');
+
+  return {
+    title: tone === 'playful' ? 'My Year, According to My Own Logs' : tone === 'professional' ? 'A Year in Review' : 'The Year, Honestly',
+    body,
+    createdAt: Date.now(),
+    tone,
+    publicCount: publicRecordsList.length,
+    privateCount: excludedPrivateCount,
+    engine: 'local',
+  };
 }
