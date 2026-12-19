@@ -1,8 +1,9 @@
-import type { YearRecord, Correction, InsightsResult, Insight, ChatTurn } from './types';
+import type { YearRecord, Correction, InsightsResult, Insight } from './types';
 import { monthlyStats, computeDrainScores, drainEvidence, correlation, isExercise, isFoodDelivery, isTurningRecord, applyCorrections, monthsCovered } from './stats';
 import { monthLabel, monthFullName } from './dates';
 
 const DRAIN_WORDS = /tired|exhausted|behind|escalat|deadline|burn|skipped|fumes/i;
+void DRAIN_WORDS;
 
 export interface EngineContext {
   records: YearRecord[];
@@ -127,7 +128,7 @@ export function localInsights({ records, corrections }: EngineContext): Insights
   };
 }
 
-function turningPoint(records: YearRecord[], stats: MonthStats[]): Insight | null {
+function turningPoint(records: YearRecord[], stats: { month: string; avgMood?: number; entries: number; drainScore?: number }[]): Insight | null {
   const withMood = stats.filter((s) => s.avgMood != null && s.entries >= 2);
   if (withMood.length < 7) return null;
   let best = -1, bestI = -1;

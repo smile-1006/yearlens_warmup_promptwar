@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { KeyRound, Trash2, MailCheck, HelpCircle } from 'lucide-react';
 import { useStore } from '../store/store';
 import { Card, Button, Badge } from '../components/ui';
-import { useToast, ToastViewport } from '../components/toast';
+import { useToasts, ToastViewport } from '../components/toast';
 import { clearAllForUser } from '../lib/storage';
 import { callClaude } from '../lib/claude';
 
@@ -15,8 +15,8 @@ const STEPS = [
 ];
 
 export default function SettingsPage() {
-  const { session, clearAllData } = useStore();
-  const { push } = useToast();
+  const { session } = useStore();
+  const { toasts, push, dismiss } = useToasts();
   const [key, setKey] = useState(() => localStorage.getItem('yw:anthropic_key') ?? '');
   const [model, setModel] = useState(() => localStorage.getItem('yw:anthropic_model') ?? 'claude-sonnet-5-5');
   const [testing, setTesting] = useState(false);
@@ -143,7 +143,7 @@ export default function SettingsPage() {
           <Button variant="danger" onClick={wipe}>Delete everything</Button>
         </div>
       </Card>
-      <ToastViewport toasts={[]} dismiss={() => {}} />
+      <ToastViewport toasts={toasts} dismiss={dismiss} />
     </div>
   );
 }

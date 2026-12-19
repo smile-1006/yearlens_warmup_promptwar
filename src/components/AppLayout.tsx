@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, Navigate } from 'react-router-dom';
 import { LayoutDashboard, Database, Lightbulb, MessagesSquare, CalendarRange, BookOpen, Settings, LogOut, Cpu, Sparkles } from 'lucide-react';
 import { useStore } from '../store/store';
 import { useTheme } from '../store/theme';
@@ -29,8 +29,7 @@ export default function AppLayout() {
   };
 
   if (!session) {
-    navigate('/login', { replace: true });
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   const nav = (

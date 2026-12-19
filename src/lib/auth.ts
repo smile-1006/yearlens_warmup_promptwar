@@ -1,5 +1,4 @@
 import type { Account } from './types';
-import { sha256Hex } from './crypto';
 
 const ACCOUNTS_KEY = 'yw:accounts';
 

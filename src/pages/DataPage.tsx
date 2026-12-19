@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo, useCallback } from 'react';
 import { Upload, Download, Lock, LockOpen, Trash2, FileText, Search } from 'lucide-react';
 import { useStore } from '../store/store';
-import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
+import { Card, Button } from '../components/ui';
 import { parseCsv } from '../lib/csv';
 import { parseJournal, parseIcs } from '../lib/files';
 import { monthLabel } from '../lib/dates';
@@ -88,7 +88,7 @@ export default function DataPage() {
 
   const loadSample = async () => {
     try {
-      const res = await fetch('sample/yearwise_sample_2026.csv');
+      const res = await fetch('/sample/yearwise_sample_2026.csv');
       if (!res.ok) throw new Error(String(res.status));
       const text = await res.text();
       await ingest(new File([text], 'yearwise_sample_2026.csv', { type: 'text/csv' }));
@@ -348,7 +348,7 @@ function UploadBox({
           <Button onClick={() => inputRef.current?.click()}>Choose files</Button>
           <Button variant="outline" onClick={onLoadSample}><Download size={14} aria-hidden="true" className="rotate-180" /> Load sample data</Button>
           <a
-            href="sample/yearwise_sample_2026.csv"
+            href="/sample/yearwise_sample_2026.csv"
             download="yearwise_sample_2026.csv"
             className="inline-flex items-center gap-2 rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-700"
           >

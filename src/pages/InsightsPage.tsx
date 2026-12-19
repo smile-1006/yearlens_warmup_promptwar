@@ -4,7 +4,7 @@ import { useStore } from '../store/store';
 import { Card, Button, Badge, EmptyState, Spinner } from '../components/ui';
 import { useToasts, ToastViewport } from '../components/toast';
 import { localInsights } from '../lib/localEngine';
-import { claudeInsights, stripFences, callClaude, SYSTEM_PROMPT, buildContext } from '../lib/claude';
+import { claudeInsights } from '../lib/claude';
 import { setRecordRegistry, useRecordDrawer, EvidenceChip } from '../components/RecordDrawer';
 import type { InsightsResult, Insight, YearRecord } from '../lib/types';
 

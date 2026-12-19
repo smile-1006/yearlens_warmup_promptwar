@@ -1,4 +1,4 @@
-import type { YearRecord, StoryResult } from './types';
+import type { YearRecord } from './types';
 
 // LEAK GUARD: a private record must never surface in a story.
 // Returns the offending snippet or null when the story is clean.

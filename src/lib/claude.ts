@@ -1,6 +1,5 @@
-import type { YearRecord, Correction, InsightsResult, PlanResult, StoryResult, Tone, ChatTurn, MonthStats } from './types';
-import { monthlyStats, computeDrainScores, monthsCovered, isTurningRecord, isExercise, isFoodDelivery } from './stats';
-import { monthFullName } from './dates';
+import type { YearRecord, Correction, InsightsResult, PlanResult, StoryResult, Tone, ChatTurn } from './types';
+import { monthlyStats, computeDrainScores } from './stats';
 
 export interface ClaudeConfig {
   key: string;
