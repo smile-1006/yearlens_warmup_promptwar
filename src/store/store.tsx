@@ -102,6 +102,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const onDataChanged = useCallback(() => setVersion((v) => v + 1), []);
 
+  const syncDerivedState = useCallback(
+    (nextRecords: YearRecord[], nextCorrections: Correction[]) => {
+      setRecordsState(nextRecords);
+      if (nextRecords.length > 0) {
+        const nextInsights = localInsights({ records: nextRecords, corrections: nextCorrections });
+        const nextPlan = localPlan(nextRecords, nextCorrections, nextInsights.insights);
+        setInsightsState(nextInsights);
+        setPlanState(nextPlan);
+      } else {
+        setInsightsState(null);
+        setPlanState(null);
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     if (!session) {
       setRecordsState([]);
@@ -221,7 +237,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         cancelled = true;
       };
     }
-  }, [session, version]);
+  }, [session, version, syncDerivedState]);
 
   const setSession = useCallback((s: Session | null) => {
     setSessionState(s);
@@ -230,22 +246,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const activeDataset = useMemo(
     () => datasets.find((d) => d.id === activeCsvId) ?? null,
     [datasets, activeCsvId]
-  );
-
-  const syncDerivedState = useCallback(
-    (nextRecords: YearRecord[], nextCorrections: Correction[]) => {
-      setRecordsState(nextRecords);
-      if (nextRecords.length > 0) {
-        const nextInsights = localInsights({ records: nextRecords, corrections: nextCorrections });
-        const nextPlan = localPlan(nextRecords, nextCorrections, nextInsights.insights);
-        setInsightsState(nextInsights);
-        setPlanState(nextPlan);
-      } else {
-        setInsightsState(null);
-        setPlanState(null);
-      }
-    },
-    []
   );
 
   const setActiveCsvId = useCallback(

@@ -1,7 +1,7 @@
 // LLM client (Google Gemini). Filename kept for compatibility.
 import type { YearRecord, Correction, InsightsResult, PlanResult, StoryResult, Tone, ChatTurn } from './types';
 import { monthlyStats, computeDrainScores } from './stats.ts';
-import { getClaudeKey, DEFAULT_CLAUDE_MODEL, loadJSON, getPrivacyMode } from './storage.ts';
+import { getClaudeKey, DEFAULT_CLAUDE_MODEL, loadJSON, saveJSON, removeKey, getPrivacyMode } from './storage.ts';
 import { maskPII, minimizeForAI } from './piiFilter.ts';
 import { enforceConfidence, flagUncited } from './honesty.ts';
 import {
@@ -19,11 +19,48 @@ export interface ClaudeConfig {
   model: string;
 }
 
+export const FAST_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+
 const aiCache = new Map<string, unknown>();
 
-/** Clear the in-memory AI response cache (called on data, correction, or privacy changes). */
+function xorCipher(text: string, secret: string): string {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    out += String.fromCharCode(text.charCodeAt(i) ^ secret.charCodeAt(i % secret.length));
+  }
+  return out;
+}
+
+function loadPersistedCache(): void {
+  if (aiCache.size > 0) return;
+  const blob = loadJSON<string | null>('aiCache', null);
+  if (!blob) return;
+  try {
+    const json = xorCipher(atob(blob), 'yearlin-cache-v1');
+    const entries = JSON.parse(json) as [string, unknown][];
+    if (Array.isArray(entries)) {
+      for (const [k, v] of entries.slice(-AI_CACHE_MAX_ENTRIES)) {
+        aiCache.set(k, v);
+      }
+    }
+  } catch {
+    // ignore corrupt persisted cache
+  }
+}
+
+function persistCache(): void {
+  try {
+    const json = JSON.stringify([...aiCache.entries()].slice(-AI_CACHE_MAX_ENTRIES));
+    saveJSON('aiCache', btoa(xorCipher(json, 'yearlin-cache-v1')));
+  } catch {
+    // ignore quota errors
+  }
+}
+
+/** Clear the in-memory and persisted AI response cache (called on data, correction, or privacy changes). */
 export function clearAiCache(): void {
   aiCache.clear();
+  removeKey('aiCache');
 }
 
 function hashCacheKey(parts: string[]): string {
@@ -56,12 +93,18 @@ function makeAiKey(
   ]);
 }
 
+function getCached<T>(key: string): T | undefined {
+  loadPersistedCache();
+  return aiCache.get(key) as T | undefined;
+}
+
 function setCached<T>(key: string, val: T): T {
   if (aiCache.size >= AI_CACHE_MAX_ENTRIES) {
     const first = aiCache.keys().next().value;
     if (first !== undefined) aiCache.delete(first);
   }
   aiCache.set(key, val);
+  persistCache();
   return val;
 }
 
@@ -75,6 +118,7 @@ export function isAiConfigured(): boolean {
 
 export function sanitizePromptText(text: string, maxLen = 300): string {
   return String(text ?? '')
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -290,10 +334,10 @@ export function stripFences(text: string): string {
   return m ? m[1].trim() : text.trim();
 }
 
-/** Generate up to 6 evidence-backed insights via Gemini, with in-memory caching. */
+/** Generate up to 6 evidence-backed insights via Gemini, with persistent caching. */
 export async function claudeInsights(cfg: ClaudeConfig, records: YearRecord[], corrections: Correction[]): Promise<InsightsResult> {
   const cacheKey = makeAiKey('insights', records, corrections);
-  const cached = aiCache.get(cacheKey) as InsightsResult | undefined;
+  const cached = getCached<InsightsResult>(cacheKey);
   if (cached) return cached;
 
   const context = buildContext(records, corrections, 'insights for the whole year including meetings sleep delivery spend', AI_INSIGHTS_RECORD_LIMIT);
@@ -310,7 +354,7 @@ Produce 6 insights. Every finding must cite real evidence ids from the data. Nev
   return setCached(cacheKey, { ...parsed, engine: 'claude', createdAt: Date.now() });
 }
 
-/** Answer a user question with evidence citations via Gemini, supporting AbortSignal cancellation. */
+/** Answer a user question with evidence citations via Gemini (flash-lite), supporting AbortSignal cancellation. */
 export async function claudeChat(
   cfg: ClaudeConfig,
   records: YearRecord[],
@@ -320,16 +364,17 @@ export async function claudeChat(
   signal?: AbortSignal
 ): Promise<{ text: string; evidence: string[] }> {
   const cacheKey = makeAiKey('chat', records, corrections, `${question}::${history.length}`);
-  const cached = aiCache.get(cacheKey) as { text: string; evidence: string[] } | undefined;
+  const cached = getCached<{ text: string; evidence: string[] }>(cacheKey);
   if (cached) return cached;
 
+  const fastCfg: ClaudeConfig = { ...cfg, model: FAST_GEMINI_MODEL };
   const context = buildContext(records, corrections, question, AI_CHAT_RECORD_LIMIT);
   const correctionsText = corrections.length > 0
     ? `\n\nUSER CORRECTIONS (facts stated by the user):\n${corrections.map((c) => `- ${sanitizePromptText(maskPII(c.text, { question }).text, 240)}`).join('\n')}`
     : '';
   const turns = history.slice(-8).map((t) => `${t.role === 'user' ? 'Q' : 'A'}: ${sanitizePromptText(maskPII(t.text, { question }).text, 400)}`).join('\n');
   const prompt = `${context}${correctionsText}\n\n${turns ? `Previous conversation:\n${turns}\n\n` : ''}New question: ${sanitizePromptText(maskPII(question, { question }).text, 500)}\n\nAnswer in plain text, citing evidence ids like [E12] for every claim about the user's data.`;
-  const raw = await callClaude(cfg, SYSTEM_PROMPT, prompt, 1200, { signal });
+  const raw = await callClaude(fastCfg, SYSTEM_PROMPT, prompt, 1200, { signal });
   const valid = new Set(records.map((r) => r.id));
   const found = [...raw.matchAll(/\[(E\d+)\]/g)].map((m) => m[1]);
   const evidence = [...new Set(found)].filter((id) => valid.has(id));
@@ -337,10 +382,134 @@ export async function claudeChat(
   return setCached(cacheKey, { text, evidence });
 }
 
-/** Generate a Stop/Start/Continue & quarterly plan via Gemini, with in-memory caching. */
+/** Stream a chat answer via SSE (with automatic fallback to non-streaming claudeChat). */
+export async function streamClaudeChat(
+  cfg: ClaudeConfig,
+  records: YearRecord[],
+  corrections: Correction[],
+  history: ChatTurn[],
+  question: string,
+  onChunk: (partial: string) => void,
+  signal?: AbortSignal
+): Promise<{ text: string; evidence: string[] }> {
+  const cacheKey = makeAiKey('chat', records, corrections, `${question}::${history.length}`);
+  const cached = getCached<{ text: string; evidence: string[] }>(cacheKey);
+  if (cached) {
+    onChunk(cached.text);
+    return cached;
+  }
+
+  const useProxy = isProxyEnabled();
+  if (!useProxy && !cfg.key.trim()) {
+    throw new Error('Missing API key.');
+  }
+
+  const context = buildContext(records, corrections, question, AI_CHAT_RECORD_LIMIT);
+  const correctionsText = corrections.length > 0
+    ? `\n\nUSER CORRECTIONS (facts stated by the user):\n${corrections.map((c) => `- ${sanitizePromptText(maskPII(c.text, { question }).text, 240)}`).join('\n')}`
+    : '';
+  const turns = history.slice(-8).map((t) => `${t.role === 'user' ? 'Q' : 'A'}: ${sanitizePromptText(maskPII(t.text, { question }).text, 400)}`).join('\n');
+  const prompt = `${context}${correctionsText}\n\n${turns ? `Previous conversation:\n${turns}\n\n` : ''}New question: ${sanitizePromptText(maskPII(question, { question }).text, 500)}\n\nAnswer in plain text, citing evidence ids like [E12] for every claim about the user's data.`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener('abort', onAbort, { once: true });
+
+  try {
+    const res = useProxy
+      ? await fetch('/api/gemini', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: FAST_GEMINI_MODEL,
+            system: SYSTEM_PROMPT,
+            prompt,
+            maxTokens: 1200,
+            stream: true,
+          }),
+        })
+      : await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${FAST_GEMINI_MODEL}:streamGenerateContent?alt=sse`,
+          {
+            method: 'POST',
+            signal: controller.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': cfg.key.trim(),
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                maxOutputTokens: 1200,
+                temperature: 0.4,
+                thinkingConfig: { thinkingBudget: 0 },
+              },
+            }),
+          }
+        );
+
+    if (!res.ok || !res.body) {
+      return await claudeChat(cfg, records, corrections, history, question, signal);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let acc = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop() ?? '';
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const rawJson = line.slice(5).trim();
+        if (!rawJson || rawJson === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(rawJson) as {
+            text?: string;
+            candidates?: { content?: { parts?: { text?: string }[] } }[];
+          };
+          const chunk =
+            parsed.text ??
+            parsed.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ??
+            '';
+          if (chunk) {
+            acc += chunk;
+            onChunk(acc);
+          }
+        } catch {
+          // ignore partial SSE chunk
+        }
+      }
+    }
+
+    if (!acc.trim()) {
+      return await claudeChat(cfg, records, corrections, history, question, signal);
+    }
+
+    const valid = new Set(records.map((r) => r.id));
+    const found = [...acc.matchAll(/\[(E\d+)\]/g)].map((m) => m[1]);
+    const evidence = [...new Set(found)].filter((id) => valid.has(id));
+    const text = flagUncited(acc.replace(/\[(E\d+)\]/g, (full, id) => (valid.has(id) ? full : '[unverified]')));
+    return setCached(cacheKey, { text, evidence });
+  } catch (e) {
+    if (e instanceof Error && e.name === 'AbortError') throw e;
+    return await claudeChat(cfg, records, corrections, history, question, signal);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
+
+/** Generate a Stop/Start/Continue & quarterly plan via Gemini, with persistent caching. */
 export async function claudePlan(cfg: ClaudeConfig, records: YearRecord[], corrections: Correction[]): Promise<PlanResult> {
   const cacheKey = makeAiKey('plan', records, corrections);
-  const cached = aiCache.get(cacheKey) as PlanResult | undefined;
+  const cached = getCached<PlanResult>(cacheKey);
   if (cached) return cached;
 
   const context = buildContext(records, corrections, 'plan for next year based on drain months and sleep', AI_PLAN_RECORD_LIMIT);
@@ -358,10 +527,10 @@ At most 3 goals. Quarter outlines should reduce load in their drain months. No g
   return setCached(cacheKey, { ...parsed, engine: 'claude', createdAt: Date.now() });
 }
 
-/** Generate a public-only year-in-review story via Gemini, with in-memory caching. */
+/** Generate a public-only year-in-review story via Gemini, with persistent caching. */
 export async function claudeStory(cfg: ClaudeConfig, records: YearRecord[], tone: Tone): Promise<StoryResult> {
   const cacheKey = makeAiKey('story', records, [], tone);
-  const cached = aiCache.get(cacheKey) as StoryResult | undefined;
+  const cached = getCached<StoryResult>(cacheKey);
   if (cached) return cached;
 
   const public_ = records.filter((r) => !r.private);

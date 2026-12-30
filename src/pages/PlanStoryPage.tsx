@@ -219,6 +219,17 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
     downloadFile(html, 'yearlin-story.html', 'text/html;charset=utf-8');
   };
 
+  const maskedPreview = useMemo(() => {
+    if (!activeStory) return null;
+    void maskVersion;
+    return maskPII(activeStory.body);
+  }, [activeStory, maskVersion]);
+
+  const maskedDetailCount = useMemo(
+    () => (maskedPreview ? maskedPreview.masked.reduce((sum, m) => sum + m.count, 0) : 0),
+    [maskedPreview]
+  );
+
   if (records.length === 0) {
     return (
       <div className="flex flex-col gap-6">
@@ -230,17 +241,6 @@ export default function PlanStoryPage({ defaultView = 'all' }: { defaultView?: '
       </div>
     );
   }
-
-  const maskedPreview = useMemo(() => {
-    if (!activeStory) return null;
-    void maskVersion;
-    return maskPII(activeStory.body);
-  }, [activeStory, maskVersion]);
-
-  const maskedDetailCount = useMemo(
-    () => (maskedPreview ? maskedPreview.masked.reduce((sum, m) => sum + m.count, 0) : 0),
-    [maskedPreview]
-  );
 
   const addMaskedWord = () => {
     const w = maskWord.trim().slice(0, 40);

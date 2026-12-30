@@ -9,6 +9,11 @@ import { ToastCtx, ToastViewport, Spinner } from './components/ui';
 import { useToasts } from './components/toast';
 import { decodeStory } from './lib/share';
 import type { StoryResult } from './lib/types';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/sora/600.css';
+import '@fontsource/sora/700.css';
 import './index.css';
 
 const AuthPage = lazy(() => import('./pages/AuthPage'));

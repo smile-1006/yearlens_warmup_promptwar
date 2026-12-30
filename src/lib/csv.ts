@@ -146,6 +146,7 @@ function isYes(v: unknown): boolean {
 
 function cleanText(v: unknown, maxLen = MAX_DESC_LENGTH): string {
   return String(v ?? '')
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
     .trim()
     .slice(0, maxLen);

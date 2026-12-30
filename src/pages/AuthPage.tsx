@@ -84,7 +84,9 @@ export default function AuthPage({ mode }: { mode: 'signup' | 'login' }) {
     }
     setBusy(true);
     try {
-      const demoAuth = (import.meta as { env?: { VITE_DEMO_AUTH?: string } }).env?.VITE_DEMO_AUTH === 'true';
+      const demoAuth =
+        import.meta.env.VITE_DEMO_AUTH === 'true' ||
+        (typeof process !== 'undefined' && process.env?.VITE_DEMO_AUTH === 'true');
       const otp = await createOtp(norm);
       const { sent } = await sendOtpEmail(norm, isNew ? cleanName : existing!.name, otp);
       if (sent) {

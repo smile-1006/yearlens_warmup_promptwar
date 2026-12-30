@@ -8,7 +8,7 @@ import {
   getDatasetSuggestions,
   answerDatasetQuestion,
 } from '../lib/localEngine';
-import { claudeChat, isAiConfigured } from '../lib/claude';
+import { streamClaudeChat, isAiConfigured } from '../lib/claude';
 import { getClaudeKey, getClaudeModel, loadJSON } from '../lib/storage';
 import { minimizeForAI } from '../lib/piiFilter';
 import { filterEvidenceIds } from '../lib/privacy';
@@ -34,6 +34,7 @@ export default function AskPage() {
   const { push } = useToast();
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [correctionText, setCorrectionText] = useState('');
   const [compare, setCompare] = useState<{ before: string; after: string } | null>(null);
   const [rerunNote, setRerunNote] = useState('');
@@ -63,35 +64,28 @@ export default function AskPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chat.length, busy]);
 
-  const disagreeAndRerun = () => {
-    correctionRef.current?.focus();
-    if (correctionText.trim()) {
-      saveCorrection();
-    }
-    if (lastQuestion && (correctionText.trim() || corrections.length > 0)) {
-      void rerunWithCorrection();
-    }
-  };
-
-  const isMetaDataset = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
-
   const answer = async (q: string, chatBefore: ChatTurn[]): Promise<ChatTurn> => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+    const isMeta = activeDataset?.kind === 'mapping' || activeDataset?.kind === 'dictionary';
 
-    if (isAiConfigured() && !isMetaDataset) {
+    if (isAiConfigured() && !isMeta) {
+      setStreamingText('');
       try {
-        const { text, evidence } = await claudeChat(
+        const { text, evidence } = await streamClaudeChat(
           { key: getClaudeKey(), model: getClaudeModel() },
           visibleRecords,
           corrections,
           chatBefore,
           q,
+          (partial) => setStreamingText(partial),
           controller.signal
         );
+        setStreamingText('');
         return { role: 'assistant', text, evidence, engine: 'claude', ts: Date.now() };
       } catch (e) {
+        setStreamingText('');
         if (e instanceof Error && e.name === 'AbortError') throw e;
         push('info', 'Gemini call failed — using the Local engine for this answer.');
       }
@@ -262,7 +256,22 @@ export default function AskPage() {
                 </div>
               );
             })}
-            {busy && <Spinner label="Thinking" />}
+            {busy && streamingText && (
+              <div className="flex justify-start">
+                <div className="max-w-[85%] rounded-2xl bg-stone-100 px-4 py-2.5 text-sm text-stone-800 dark:bg-stone-700 dark:text-stone-100">
+                  <p className="whitespace-pre-wrap leading-relaxed">{streamingText}</p>
+                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-stone-500">Streaming…</p>
+                </div>
+              </div>
+            )}
+            {busy && !streamingText && <Spinner label="Thinking" />}
+            {busy && (
+              <div className="flex justify-start">
+                <Button variant="ghost" onClick={() => abortRef.current?.abort()}>
+                  Cancel
+                </Button>
+              </div>
+            )}
             <div ref={bottomRef} />
           </div>
           <form

@@ -19,13 +19,19 @@ export default defineConfig(({ mode }) => {
   const useProxy = env.VITE_USE_PROXY === 'true';
   return {
     plugins: [react(), cspPlugin(useProxy)],
+    esbuild: mode === 'production' ? { drop: ['console', 'debugger'] } : undefined,
     build: {
       target: 'es2020',
+      minify: 'esbuild',
       sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
-            if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-vendor')) {
+            if (
+              id.includes('node_modules/recharts') ||
+              id.includes('node_modules/d3-') ||
+              id.includes('node_modules/victory-vendor')
+            ) {
               return 'recharts';
             }
           },

@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback, useDeferredValue, useEffect } from 'react';
+import { useRef, useState, useMemo, useCallback, useDeferredValue, useEffect, memo } from 'react';
 import {
   Upload,
   Download,
@@ -14,13 +14,13 @@ import { useStore } from '../store/store';
 import { Card, Button, Badge, Modal } from '../components/ui';
 import { MappingDashboardView, DictionaryDashboardView } from '../components/CsvDashboardExtras';
 import {
-  parseCsv,
   exportRecordsCsv,
   MAX_CSV_BYTES,
   SAMPLE_CSV_FILENAME,
   getSampleCsvUrl,
   fetchSampleCsvText,
 } from '../lib/csv';
+import { parseCsvInWorker } from '../lib/csvWorkerClient';
 import { parseJournal, parseIcs } from '../lib/files';
 import { monthLabel } from '../lib/dates';
 import { SEARCH_DEBOUNCE_MS } from '../lib/constants';
@@ -68,6 +68,8 @@ export default function DataPage() {
   const [editText, setEditText] = useState('');
   const [modal, setModal] = useState<BulkModalState>(null);
   const [modalValue, setModalValue] = useState('');
+  const [parseProgress, setParseProgress] = useState<string | null>(null);
+  const [scrollTop, setScrollTop] = useState(0);
   const drawer = useRecordDrawer();
 
   const isShareable = privacyMode === 'shareable';
@@ -126,7 +128,12 @@ export default function DataPage() {
       } else if (lower.endsWith('.txt') || lower.endsWith('.md')) {
         parsed = { records: parseJournal(text, name), added: 0, skipped: 0, badDates: 0, detectedHeaders: null };
       } else if (lower.endsWith('.csv')) {
-        parsed = parseCsv(text, name, categoryMappingRules);
+        setParseProgress('Parsing CSV…');
+        try {
+          parsed = await parseCsvInWorker(text, name, categoryMappingRules, setParseProgress);
+        } finally {
+          setParseProgress(null);
+        }
       } else {
         push('error', 'Unsupported file type. Use .csv, .txt, .md or .ics.');
         return;
@@ -184,7 +191,7 @@ export default function DataPage() {
       push('success', `Added ${added.length}, skipped ${skipped} duplicate${skipped === 1 ? '' : 's'}${badDates > 0 ? `, ${badDates} bad date(s)` : ''}.`);
       setPage(0);
     },
-    [records, setRecords, push]
+    [records, setRecords, push, addCsvDataset, categoryMappingRules]
   );
 
   const loadSample = async () => {
@@ -265,7 +272,17 @@ export default function DataPage() {
     return (
       <div className="flex flex-col gap-6">
         <Header filename={activeDataset.filename} />
-        <UploadBox
+        {parseProgress && (
+        <div
+          className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-xs font-medium text-primary-800 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-200"
+          role="status"
+          aria-live="polite"
+        >
+          {parseProgress}
+        </div>
+      )}
+
+      <UploadBox
           dragging={dragging}
           setDragging={setDragging}
           onFiles={(filesList) => filesList.forEach(ingest)}
@@ -282,7 +299,17 @@ export default function DataPage() {
     return (
       <div className="flex flex-col gap-6">
         <Header filename={activeDataset.filename} />
-        <UploadBox
+        {parseProgress && (
+        <div
+          className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-xs font-medium text-primary-800 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-200"
+          role="status"
+          aria-live="polite"
+        >
+          {parseProgress}
+        </div>
+      )}
+
+      <UploadBox
           dragging={dragging}
           setDragging={setDragging}
           onFiles={(filesList) => filesList.forEach(ingest)}
@@ -299,7 +326,17 @@ export default function DataPage() {
     return (
       <div className="flex flex-col gap-6">
         <Header filename={activeDataset?.filename} />
-        <UploadBox
+        {parseProgress && (
+        <div
+          className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-xs font-medium text-primary-800 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-200"
+          role="status"
+          aria-live="polite"
+        >
+          {parseProgress}
+        </div>
+      )}
+
+      <UploadBox
           dragging={dragging}
           setDragging={setDragging}
           onFiles={(filesList) => filesList.forEach(ingest)}
@@ -324,6 +361,16 @@ export default function DataPage() {
           <span>
             <strong>Shareable mode active:</strong> showing {visibleRecords.length} public rows. {privateCount} private row{privateCount === 1 ? '' : 's'} hidden from this ledger and exports.
           </span>
+        </div>
+      )}
+
+      {parseProgress && (
+        <div
+          className="rounded-xl border border-primary-200 bg-primary-50 px-4 py-2 text-xs font-medium text-primary-800 dark:border-primary-800 dark:bg-primary-900/30 dark:text-primary-200"
+          role="status"
+          aria-live="polite"
+        >
+          {parseProgress}
         </div>
       )}
 
@@ -439,7 +486,10 @@ export default function DataPage() {
           </select>
         </div>
 
-        <div className="max-h-[600px] overflow-auto rounded-xl border border-stone-200 dark:border-stone-700">
+        <div
+          className="max-h-[600px] overflow-auto rounded-xl border border-stone-200 dark:border-stone-700"
+          onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+        >
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-stone-50 text-xs uppercase tracking-wide text-stone-600 shadow-sm dark:bg-stone-900 dark:text-stone-300">
               <tr>
@@ -464,107 +514,55 @@ export default function DataPage() {
                   </td>
                 </tr>
               ) : (
-                pageRows.map((r) => (
-                  <tr
-                    key={r.id}
-                    className={`border-t border-stone-100 dark:border-stone-700/60 ${
-                      r.private ? 'bg-amber-50/50 dark:bg-amber-950/20' : 'hover:bg-stone-50/60 dark:hover:bg-stone-700/30'
-                    }`}
-                  >
-                    {!isShareable && (
-                      <td className="px-3 py-2">
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${r.id}`}
-                          checked={selected.has(r.id)}
-                          onChange={(e) => {
+                (() => {
+                  const ROW_H = 48;
+                  const VIEW_H = 600;
+                  const OVERSCAN = 6;
+                  const startIdx = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
+                  const visibleCount = Math.ceil(VIEW_H / ROW_H) + OVERSCAN * 2;
+                  const endIdx = Math.min(pageRows.length, startIdx + visibleCount);
+                  const topPad = startIdx * ROW_H;
+                  const bottomPad = Math.max(0, (pageRows.length - endIdx) * ROW_H);
+                  const slice = pageRows.slice(startIdx, endIdx);
+                  return (
+                    <>
+                      {topPad > 0 && (
+                        <tr aria-hidden="true">
+                          <td colSpan={isShareable ? 7 : 9} style={{ height: topPad, padding: 0 }} />
+                        </tr>
+                      )}
+                      {slice.map((r) => (
+                        <LedgerRow
+                          key={r.id}
+                          r={r}
+                          isShareable={isShareable}
+                          isSelected={selected.has(r.id)}
+                          isEditing={editingId === r.id}
+                          editText={editText}
+                          onSelectChange={(checked) => {
                             const next = new Set(selected);
-                            if (e.target.checked) next.add(r.id);
+                            if (checked) next.add(r.id);
                             else next.delete(r.id);
                             setSelected(next);
                           }}
+                          onOpen={() => drawer.open(r)}
+                          onEditChange={setEditText}
+                          onSaveEdit={() => saveEdit(r.id)}
+                          onStartEdit={() => {
+                            setEditingId(r.id);
+                            setEditText(r.description);
+                          }}
+                          onTogglePrivate={() => togglePrivate(r.id)}
                         />
-                      </td>
-                    )}
-                    <td className="whitespace-nowrap px-3 py-2 font-mono text-xs font-medium text-stone-600 dark:text-stone-300">
-                      {r.csvRow ?? r.id.slice(1)}
-                    </td>
-                    <td className="px-3 py-2 font-mono text-xs">
-                      <button
-                        type="button"
-                        className="text-primary-700 hover:underline dark:text-primary-300"
-                        onClick={() => drawer.open(r)}
-                      >
-                        {r.id}
-                      </button>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-stone-700 dark:text-stone-300">{r.date}</td>
-                    <td className="whitespace-nowrap px-3 py-2 text-xs">
-                      <Badge tone="neutral">{r.source}</Badge>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-stone-700 dark:text-stone-300">{r.category}</td>
-                    <td className="max-w-xs px-3 py-2">
-                      {editingId === r.id ? (
-                        <div className="flex gap-1">
-                          <input
-                            value={editText}
-                            onChange={(e) => setEditText(e.target.value)}
-                            aria-label="Edit description"
-                            className="w-full rounded-lg border border-primary-400 px-2 py-1 text-xs dark:bg-stone-700"
-                          />
-                          <Button variant="ghost" onClick={() => saveEdit(r.id)}>Save</Button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className="w-full truncate text-left text-stone-800 hover:underline dark:text-stone-100"
-                          title={r.description}
-                          onClick={() => drawer.open(r)}
-                        >
-                          {r.private && <Lock size={12} className="mr-1 inline text-amber-600" aria-label="Private" />}
-                          {r.description || <em className="text-stone-500">(no text)</em>}
-                        </button>
+                      ))}
+                      {bottomPad > 0 && (
+                        <tr aria-hidden="true">
+                          <td colSpan={isShareable ? 7 : 9} style={{ height: bottomPad, padding: 0 }} />
+                        </tr>
                       )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-stone-600 dark:text-stone-300">
-                      {[
-                        r.hours != null && `${r.hours}h`,
-                        r.sleep_hours != null && `${r.sleep_hours}h sleep`,
-                        r.mood != null && `m:${r.mood}`,
-                        r.energy != null && `e:${r.energy}`,
-                        r.spend_inr != null && `₹${r.spend_inr}`,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </td>
-                    {!isShareable && (
-                      <td className="px-3 py-2">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => togglePrivate(r.id)}
-                            aria-label={`${r.private ? 'Make public' : 'Make private'}: ${r.id}`}
-                            className={`rounded-lg p-1.5 ${
-                              r.private
-                                ? 'text-amber-700 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-900/40'
-                                : 'text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700'
-                            }`}
-                          >
-                            {r.private ? <Lock size={15} aria-hidden="true" /> : <LockOpen size={15} aria-hidden="true" />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => { setEditingId(r.id); setEditText(r.description); }}
-                            aria-label={`Edit ${r.id}`}
-                            className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-700"
-                          >
-                            <FileText size={15} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
+                    </>
+                  );
+                })()
               )}
             </tbody>
           </table>
@@ -702,3 +700,125 @@ function UploadBox({
     </Card>
   );
 }
+
+const LedgerRow = memo(function LedgerRow({
+  r,
+  isShareable,
+  isSelected,
+  isEditing,
+  editText,
+  onSelectChange,
+  onOpen,
+  onEditChange,
+  onSaveEdit,
+  onStartEdit,
+  onTogglePrivate,
+}: {
+  r: YearRecord;
+  isShareable: boolean;
+  isSelected: boolean;
+  isEditing: boolean;
+  editText: string;
+  onSelectChange: (checked: boolean) => void;
+  onOpen: () => void;
+  onEditChange: (val: string) => void;
+  onSaveEdit: () => void;
+  onStartEdit: () => void;
+  onTogglePrivate: () => void;
+}) {
+  return (
+    <tr
+      className={`border-t border-stone-100 dark:border-stone-700/60 ${
+        r.private ? 'bg-amber-50/50 dark:bg-amber-950/20' : 'hover:bg-stone-50/60 dark:hover:bg-stone-700/30'
+      }`}
+    >
+      {!isShareable && (
+        <td className="px-3 py-2">
+          <input
+            type="checkbox"
+            aria-label={`Select ${r.id}`}
+            checked={isSelected}
+            onChange={(e) => onSelectChange(e.target.checked)}
+          />
+        </td>
+      )}
+      <td className="whitespace-nowrap px-3 py-2 font-mono text-xs font-medium text-stone-600 dark:text-stone-300">
+        {r.csvRow ?? r.id.slice(1)}
+      </td>
+      <td className="px-3 py-2 font-mono text-xs">
+        <button
+          type="button"
+          className="text-primary-700 hover:underline dark:text-primary-300"
+          onClick={onOpen}
+        >
+          {r.id}
+        </button>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 text-xs text-stone-700 dark:text-stone-300">{r.date}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-xs">
+        <Badge tone="neutral">{r.source}</Badge>
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 text-xs text-stone-700 dark:text-stone-300">{r.category}</td>
+      <td className="max-w-xs px-3 py-2">
+        {isEditing ? (
+          <div className="flex gap-1">
+            <input
+              value={editText}
+              onChange={(e) => onEditChange(e.target.value)}
+              aria-label="Edit description"
+              className="w-full rounded-lg border border-primary-400 px-2 py-1 text-xs dark:bg-stone-700"
+            />
+            <Button variant="ghost" onClick={onSaveEdit}>Save</Button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="w-full truncate text-left text-stone-800 hover:underline dark:text-stone-100"
+            title={r.description}
+            onClick={onOpen}
+          >
+            {r.private && <Lock size={12} className="mr-1 inline text-amber-600" aria-label="Private" />}
+            {r.description || <em className="text-stone-500">(no text)</em>}
+          </button>
+        )}
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 text-xs text-stone-600 dark:text-stone-300">
+        {[
+          r.hours != null && `${r.hours}h`,
+          r.sleep_hours != null && `${r.sleep_hours}h sleep`,
+          r.mood != null && `m:${r.mood}`,
+          r.energy != null && `e:${r.energy}`,
+          r.spend_inr != null && `₹${r.spend_inr}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </td>
+      {!isShareable && (
+        <td className="px-3 py-2">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={onTogglePrivate}
+              aria-label={`${r.private ? 'Make public' : 'Make private'}: ${r.id}`}
+              className={`rounded-lg p-1.5 ${
+                r.private
+                  ? 'text-amber-700 hover:bg-amber-100 dark:text-amber-400 dark:hover:bg-amber-900/40'
+                  : 'text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-700'
+              }`}
+            >
+              {r.private ? <Lock size={15} aria-hidden="true" /> : <LockOpen size={15} aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              onClick={onStartEdit}
+              aria-label={`Edit ${r.id}`}
+              className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-800 dark:hover:bg-stone-700"
+            >
+              <FileText size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </td>
+      )}
+    </tr>
+  );
+});

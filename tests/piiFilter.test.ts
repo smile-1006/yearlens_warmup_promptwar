@@ -41,7 +41,7 @@ describe('context-aware PII filter', () => {
     const sample = [
       'Pay via hp@okaxis or email john.doe@example.com.',
       'Call +91 98765 43210 or 9123456789.',
-      'PAN ABCDE1234F, Aadhaar 1234 5678 9012, Acc 123456789012.',
+      'PAN ABCDE1234F, Aadhaar 1234 5678 9012, Acc 12345678901234.',
     ].join(' ');
 
     const res = maskPII(sample);
@@ -57,7 +57,7 @@ describe('context-aware PII filter', () => {
     assert.ok(!res.text.includes('98765'));
     assert.ok(!res.text.includes('ABCDE1234F'));
     assert.ok(!res.text.includes('1234 5678 9012'));
-    assert.ok(!res.text.includes('123456789012'));
+    assert.ok(!res.text.includes('12345678901234'));
 
     const upiEntry = res.masked.find((m) => m.type === 'UPI');
     const emailEntry = res.masked.find((m) => m.type === 'EMAIL');

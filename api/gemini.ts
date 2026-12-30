@@ -88,7 +88,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return reply(400, { error: 'Invalid request body' });
   }
 
-  const { model, system, prompt, maxTokens, json } = body as Record<string, unknown>;
+  const { model, system, prompt, maxTokens, json, stream } = body as Record<string, unknown>;
   if (
     typeof model !== 'string' ||
     typeof system !== 'string' ||
@@ -96,6 +96,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     typeof maxTokens !== 'number' ||
     !Number.isFinite(maxTokens) ||
     (json !== undefined && typeof json !== 'boolean') ||
+    (stream !== undefined && typeof stream !== 'boolean') ||
     system.length > MAX_SYSTEM_CHARS
   ) {
     return reply(400, { error: 'Invalid request parameters' });
@@ -117,7 +118,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const endpoint = stream ? 'streamGenerateContent?alt=sse' : 'generateContent';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:${endpoint}`;
     const upstream = await fetch(url, {
       method: 'POST',
       signal: controller.signal,
@@ -142,6 +144,38 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (!upstream.ok) {
       return reply(502, { error: 'Upstream AI request failed' });
+    }
+
+    if (stream && upstream.body) {
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      const reader = upstream.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() ?? '';
+        for (const line of lines) {
+          if (!line.startsWith('data:')) continue;
+          const rawJson = line.slice(5).trim();
+          if (!rawJson || rawJson === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(rawJson) as {
+              candidates?: { content?: { parts?: { text?: string }[] } }[];
+            };
+            const chunk =
+              parsed.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+            if (chunk) res.write(`data: ${JSON.stringify({ text: chunk })}\n\n`);
+          } catch {
+            // Ignore partial/malformed SSE frames
+          }
+        }
+      }
+      console.info(`[api/gemini] status=200 stream=true durationMs=${Date.now() - startedAt}`);
+      return res.end();
     }
 
     const data = (await upstream.json()) as {

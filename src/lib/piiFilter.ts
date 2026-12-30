@@ -63,7 +63,7 @@ export function maskPII(text: string, opts?: { question?: string }): MaskResult 
     if (questionLower && questionLower.includes(term.toLowerCase())) {
       continue;
     }
-    const termRe = new RegExp(`\\b${escapeRegExp(term)}\\b`, 'gi');
+    const termRe = new RegExp(`(?<!\\w)${escapeRegExp(term)}(?!\\w)`, 'gi');
     out = out.replace(termRe, () => {
       counts.set('PRIVATE', (counts.get('PRIVATE') ?? 0) + 1);
       return '[PRIVATE]';

@@ -160,20 +160,21 @@ export default function SettingsPage() {
           </p>
 
           <div className="mt-2 border-t border-stone-200 pt-4 dark:border-stone-700">
-            <label className="flex cursor-pointer items-start gap-3">
+            <div className="flex items-start gap-3">
               <input
+                id="allow-private-ai"
                 type="checkbox"
                 checked={allowPrivateAI}
                 onChange={toggleAllowPrivateAI}
                 className="mt-1 h-4 w-4 rounded border-stone-300 text-primary-600 focus:ring-primary-500"
               />
-              <span className="text-sm text-stone-800 dark:text-stone-100">
+              <label htmlFor="allow-private-ai" className="cursor-pointer text-sm text-stone-800 dark:text-stone-100">
                 <strong>Include private rows in AI analysis</strong>
                 <span className="block text-xs text-amber-700 dark:text-amber-300">
                   Off by default. Turning this on sends private-flagged rows (still PII-masked) to Gemini. Stories always exclude private rows.
                 </span>
-              </span>
-            </label>
+              </label>
+            </div>
           </div>
 
           <div>

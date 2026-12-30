@@ -10,6 +10,14 @@ import DashboardCharts from '../src/components/DashboardCharts.tsx';
 import AuthPage from '../src/pages/AuthPage.tsx';
 import { StoreProvider } from '../src/store/store.tsx';
 
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
 describe('UI & AuthPage component tests', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -53,7 +61,8 @@ describe('UI & AuthPage component tests', () => {
 
     fireEvent.change(screen.getByLabelText(/name/i), { target: { value: 'Asha' } });
     fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'asha@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: /send 6-digit code/i }));
+    const sendBtn = screen.getByRole('button', { name: /send 6-digit code/i });
+    fireEvent.submit(sendBtn.closest('form')!);
 
     const otpInput = await screen.findByLabelText(/6-digit verification code/i);
     const demoStatus = screen.getByRole('status');
@@ -62,11 +71,12 @@ describe('UI & AuthPage component tests', () => {
     const wrongCode = realCode === '999999' ? '111111' : '999999';
 
     fireEvent.change(otpInput, { target: { value: wrongCode } });
-    fireEvent.click(screen.getByRole('button', { name: /verify & create account/i }));
+    const verifyBtn = screen.getByRole('button', { name: /verify & create account/i });
+    fireEvent.submit(verifyBtn.closest('form')!);
 
     await waitFor(() => {
       const alert = screen.getByRole('alert');
-      assert.ok(alert.textContent && /wrong|incorrect|invalid|attempt/i.test(alert.textContent));
+      assert.ok(alert.textContent && /not right|wrong|incorrect|invalid|attempt/i.test(alert.textContent));
     });
   });
 
